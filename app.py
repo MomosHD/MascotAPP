@@ -29,7 +29,7 @@ with tab_mapa:
 
     mapa_data = st_folium(mapa, width=700, height=450)
 
-    if mapa_data and mapa_data.get("last_object_clicked"):
+    if mapa_data and mapa_data.get("last_object_clicked") and mapa_data.get("last_object_clicked_popup"):
         lat_click = mapa_data["last_object_clicked"]["lat"]
         lon_click = mapa_data["last_object_clicked"]["lng"]
         st.link_button("🗺️ Cómo llegar en Google Maps", f"https://www.google.com/maps/dir/?api=1&destination={lat_click},{lon_click}", use_container_width=True)
