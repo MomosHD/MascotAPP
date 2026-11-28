@@ -8,7 +8,7 @@ st.set_page_config(page_title="MascotAPP", page_icon="🐾", layout="wide")
 st.title("Veterinarios Cerca")
 
 conn = st.connection("gsheets", type=GSheetsConnection)
-df = conn.read(ttl=0)
+df = conn.read(ttl=60, show_spinner=False)
 
 tab_mapa, tab_agregar = st.tabs(["Ver Mapa", "Agregar Veterinaria"])
 
@@ -27,7 +27,7 @@ with tab_mapa:
             icon=folium.Icon(color=color, icon="plus-sign")
         ).add_to(mapa)
 
-    st_folium(mapa, width=700, height=450)
+    st_folium(mapa, width=700, height=450, returned_objects=[])
 
 with tab_agregar:
     st.subheader("Agregar nuevo punto al mapa")
