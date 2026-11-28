@@ -10,7 +10,7 @@ st.title("MascotAPP: Veterinarios Cerca")
 conn = st.connection("gsheets", type=GSheetsConnection)
 df = conn.read(ttl=60)
 
-tab_mapa, tab_agregar = st.tabs(["Ver Mapa", "Agregar Veterinaria"])
+tab_mapa = st.tabs(["Ver Mapa"])
 
 with tab_mapa:
     solo_urgencias = st.checkbox("Mostrar solo atención de urgencias 24h")
@@ -35,23 +35,3 @@ with tab_mapa:
         lat_click = mapa_data["last_object_clicked"]["lat"]
         lon_click = mapa_data["last_object_clicked"]["lng"]
         st.link_button("🗺️ Cómo llegar en Google Maps", f"https://www.google.com/maps/dir/?api=1&destination={lat_click},{lon_click}", use_container_width=True)
-
-with tab_agregar:
-    st.subheader("Agregar nuevo punto al mapa")
-    clave = st.text_input("Clave de administrador", type="password")
-    
-    if clave == st.secrets["clave_admin"]:
-        with st.form("nueva_vet"):
-            nombre = st.text_input("Nombre de la veterinaria")
-            lat = st.number_input("Latitud (ej: -33.5225)", format="%.6f", value=-33.5225)
-            lon = st.number_input("Longitud (ej: -70.6865)", format="%.6f", value=-70.6865)
-            urgencias = st.selectbox("¿Atiende urgencias?", ["No", "Sí (24h)"])
-            telefono = st.text_input("Teléfono o WhatsApp")
-            
-            if st.form_submit_button("Guardar en Google Sheets"):
-                nuevo = pd.DataFrame([{"nombre": nombre, "lat": lat, "lon": lon, "urgencias": urgencias, "telefono": telefono}])
-                df_actualizado = pd.concat([df, nuevo], ignore_index=True)
-                conn.update(data=df_actualizado)
-                st.success("¡Guardado para siempre! Recarga la página para verlo en el mapa.")
-    elif clave != "":
-        st.error("Clave incorrecta")
