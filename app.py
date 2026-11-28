@@ -35,3 +35,6 @@ with tab_mapa:
         lat_click = mapa_data["last_object_clicked"]["lat"]
         lon_click = mapa_data["last_object_clicked"]["lng"]
         st.link_button("🗺️ Cómo llegar en Google Maps", f"https://www.google.com/maps/dir/?api=1&destination={lat_click},{lon_click}", use_container_width=True)
+st.divider()
+url_tg = "https://t.me/MascotApp"
+st.markdown(f"¿No encuentras un lugar? Puede enviar sugerencias e informes a través de nuestro Telegram [t.me/MascotApp]({url_tg})")
