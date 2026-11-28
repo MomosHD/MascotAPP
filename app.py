@@ -18,7 +18,7 @@ with tab_mapa:
 
     mapa = folium.Map(location=[-33.5225, -70.6865], zoom_start=14)
 
-        for _, row in df_filtrado.iterrows():
+    for _, row in df_filtrado.iterrows():
         color = "red" if "Sí" in str(row["urgencias"]) else "blue"
         url_maps = f"https://google.com{row['lat']},{row['lon']}"
         info = f"<b>{row['nombre']}</b><br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br><br><a href='{url_maps}' target='_blank' style='background-color:#4285F4; color:white; padding:6px 12px; text-decoration:none; border-radius:5px; font-weight:bold; display:inline-block;'>Cómo llegar</a>"
