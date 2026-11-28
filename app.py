@@ -32,7 +32,7 @@ with tab_mapa:
     if mapa_data and mapa_data.get("last_object_clicked"):
         lat_click = mapa_data["last_object_clicked"]["lat"]
         lon_click = mapa_data["last_object_clicked"]["lng"]
-        st.link_button("🗺️ Cómo llegar en Google Maps", f"https://maps.google.com/{lat_click},{lon_click}", use_container_width=True)
+        st.link_button("🗺️ Cómo llegar en Google Maps", f"https://www.google.com" y "/maps/dir/?api=1&destination={lat_click},{lon_click}", use_container_width=True)
 
 with tab_agregar:
     st.subheader("Agregar nuevo punto al mapa")
