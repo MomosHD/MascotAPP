@@ -20,7 +20,7 @@ with tab_mapa:
 
     for _, row in df_filtrado.iterrows():
         color = "red" if "Sí" in str(row["urgencias"]) else "blue"
-        url_maps = f"https://google.com{row['lat']},{row['lon']}"
+        url_maps = f"https://www.google.com/maps/{row['lat']},{row['lon']}"
         info = f"<b>{row['nombre']}</b><br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br><br><a href='{url_maps}' target='_top' style='background-color:#4285F4; color:white; padding:6px 12px; text-decoration:none; border-radius:5px; font-weight:bold; display:inline-block;'>Cómo llegar</a>"
 
         folium.Marker(
