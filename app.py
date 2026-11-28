@@ -33,7 +33,7 @@ with tab_agregar:
     st.subheader("Agregar nuevo punto al mapa")
     clave = st.text_input("Clave de administrador", type="password")
     
-    if clave == "veterinaria2026stu":
+    if clave == st.secrets["clave_admin"]:
         with st.form("nueva_vet"):
             nombre = st.text_input("Nombre de la veterinaria")
             lat = st.number_input("Latitud (ej: -33.5225)", format="%.6f", value=-33.5225)
