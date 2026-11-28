@@ -8,7 +8,7 @@ st.set_page_config(page_title="MascotAPP", page_icon="🐾", layout="wide")
 st.title("Veterinarios Cerca")
 
 conn = st.connection("gsheets", type=GSheetsConnection)
-df = conn.read(ttl=60, show_spinner=False)
+df = conn.read(ttl=60)
 
 tab_mapa, tab_agregar = st.tabs(["Ver Mapa", "Agregar Veterinaria"])
 
