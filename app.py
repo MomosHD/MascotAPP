@@ -13,20 +13,34 @@ df = conn.read(ttl=60)
 tab_mapa, = st.tabs(["Ver Mapa"])
 
 with tab_mapa:
-    solo_urgencias = st.checkbox("Mostrar solo atención de urgencias 24h")
-    df_filtrado = df[df["urgencias"].astype(str).str.contains("Sí")] if solo_urgencias else df
+    categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
+    cat_elegida = st.selectbox("Filtrar por categoría:", categorias)
+
+    if cat_elegida == "Todas":
+        df_filtrado = df
+    else:
+        df_filtrado = df[df["categoria"].astype(str) == cat_elegida]
 
     mapa = folium.Map(location=[-33.5225, -70.6865], zoom_start=14)
 
     for _, row in df_filtrado.iterrows():
-        color = "red" if "Sí" in str(row["urgencias"]) else "blue"
+        cat = row["categoria"] if pd.notna(row.get("categoria")) else "Veterinaria"
+        if "Tienda" in str(cat):
+            color = "orange"
+            icono = "shopping-cart"
+        elif "Urgencias" in str(cat) or "Sí" in str(row["urgencias"]):
+            color = "red"
+            icono = "plus-sign"
+        else:
+            color = "blue"
+            icono = "plus-sign"
+
         desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
-        info = f"<b>{row['nombre']}</b><br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br><i>{desc}</i>"
-        
+        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br><i>{desc}</i>"
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
-            icon=folium.Icon(color=color, icon="plus-sign")
+            icon=folium.Icon(color=color, icon=icono)
         ).add_to(mapa)
 
     mapa_data = st_folium(mapa, width=700, height=450)
