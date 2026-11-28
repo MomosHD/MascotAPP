@@ -20,7 +20,9 @@ with tab_mapa:
 
     for _, row in df_filtrado.iterrows():
         color = "red" if "Sí" in str(row["urgencias"]) else "blue"
-        info = f"<b>{row['nombre']}</b><br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}"
+        desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
+        info = f"<b>{row['nombre']}</b><br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br><i>{desc}</i>"
+        
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
