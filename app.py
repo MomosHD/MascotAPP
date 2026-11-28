@@ -10,7 +10,7 @@ st.title("MascotAPP: Veterinarios Cerca")
 conn = st.connection("gsheets", type=GSheetsConnection)
 df = conn.read(ttl=60)
 
-tab_mapa = st.tabs(["Ver Mapa"])
+tab_mapa, = st.tabs(["Ver Mapa"])
 
 with tab_mapa:
     solo_urgencias = st.checkbox("Mostrar solo atención de urgencias 24h")
