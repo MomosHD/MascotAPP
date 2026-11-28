@@ -20,8 +20,7 @@ with tab_mapa:
 
     for _, row in df_filtrado.iterrows():
         color = "red" if "Sí" in str(row["urgencias"]) else "blue"
-        url_maps = f"https://www.google.com/maps/{row['lat']},{row['lon']}"
-        info = f"<b>{row['nombre']}</b><br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br><br><a href='{url_maps}' target='_top' style='background-color:#4285F4; color:white; padding:6px 12px; text-decoration:none; border-radius:5px; font-weight:bold; display:inline-block;'>Cómo llegar</a>"
+        info = f"<b>{row['nombre']}</b><br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}"
 
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
@@ -29,7 +28,13 @@ with tab_mapa:
             icon=folium.Icon(color=color, icon="plus-sign")
         ).add_to(mapa)
 
-    st_folium(mapa, width=700, height=450, returned_objects=[])
+     mapa_data = st_folium(mapa, width=700, height=450)
+
+ if mapa_data and mapa_data.get("last_object_clicked"):
+     lat_click = mapa_data["last_object_clicked"]["lat"]
+     lon_click = mapa_data["last_object_clicked"]["lng"]
+     st.link_button("🗺️ Cómo llegar en Google Maps", f"https://www.google.com/maps/{lat_click},{lon_click}", use_container_width=True)
+
 
 with tab_agregar:
     st.subheader("Agregar nuevo punto al mapa")
