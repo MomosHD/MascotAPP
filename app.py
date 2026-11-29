@@ -5,7 +5,12 @@ from streamlit_gsheets import GSheetsConnection
 import pandas as pd
 
 st.set_page_config(page_title="MascotAPP", page_icon="🐾", layout="wide")
-st.title("MascotAPP: Veterinarios Cerca")
+col_logo, col_titulo = st.columns([1, 5], vertical_alignment="center")
+with col_logo:
+    st.image("Logo.png", width=65)
+with col_titulo:
+    st.markdown("### MascotAPP: Veterinarios Cerca")
+
 
 conn = st.connection("gsheets", type=GSheetsConnection)
 df = conn.read(ttl=60)
