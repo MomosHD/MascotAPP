@@ -34,9 +34,9 @@ with tab_mapa:
         else:
             color = "blue"
             icono = "plus-sign"
-
+        horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
         desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
-        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br><i>{desc}</i>"
+        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i>"
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
