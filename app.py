@@ -9,7 +9,7 @@ col_logo, col_titulo = st.columns([1, 5], vertical_alignment="center")
 with col_logo:
     st.image("Logo.png", width=65)
 with col_titulo:
-    st.markdown("### MascotApp: Veterinarios Cerca", anchor=False)
+    st.markdown("### MascotApp: Veterinarios Cerca", anchor=False))
 
 
 conn = st.connection("gsheets", type=GSheetsConnection)
