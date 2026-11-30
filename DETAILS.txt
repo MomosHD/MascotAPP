@@ -1,0 +1,34 @@
+MascotApp es un proyecto de código abierto cuya función es simple,
+poder encontrar veterinarios y servicios para mascotas cerca de ti
+
+-------DETALLES A TENER EN CUENTA-------
+1- Este proyecto (asegúrese de entender bien esta parte) fue hecho
+por el apoyo de 2 IAs, Gemini y Claude Code en un 70% del trabajo,
+por lo que el proyecto puede contener errores y no estar bien
+adaptado
+2- Este proyecto es de código abierto: Se permite tomar el código
+para que puedas hacer tu propia versión, pero no calcarlo, ya que
+recordemos, este proyecto a pesar de estar no hecho al 100% por mi
+yo fui el que diseño el logo, el que se le ocurrió el nombre y
+la idea (Digo, si puedes hacer tu propia versión, pero asegurate
+de cambiar el nombre, el logo y añadir o editar más cosas)
+3- El proyecto no esta destinado al alto tráfico de personas:
+Lamentablemente, según OpenStreetMap, si se llega a detectar un
+alto tráfico de personas en la web, podrían bloquear el mapa
+interactivo, O también dormir por un tiempo la página de Streamlit
+4- La página tiene un limite de inactividad: Si la página no presenta
+tráfico por 12 horas, Streamlit dormira la página web hasta que
+yo despierte la aplicación, Asi que tener en cuenta de que
+durante la noche, podría no estar disponible
+5- Agregar lugares: No contamos con un formulario para enviar
+sugerencias, añadir lugares, o informar un problema, cualquiera
+de estas 3 opciones debe hacerse en nuestro grupo de Telegram:
+t.me/MascotApp
+
+En caso del detalle 3, si se llega a bloquear el mapa de OpenStreetMap,
+se podria usar una alternativa que detecta tu ubicación y muestra
+una lista de los lugares más cercanos a tu ubicación, Podria
+tomar en cuenta eso para una nueva sección de la página web.
+
+Créditos: OpenStreetMap, 🇺🇦 Leaflet, Google Gemini y Anthropic Claude.
+Gracias por leer...
