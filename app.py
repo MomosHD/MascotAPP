@@ -3,6 +3,8 @@ import folium
 from streamlit_folium import st_folium
 from streamlit_gsheets import GSheetsConnection
 import pandas as pd
+from streamlit_js_eval import get_geolocation
+import math
 
 st.set_page_config(page_title="MascotAPP", page_icon="🐾", layout="wide")
 col_logo, col_titulo = st.columns([1, 5], vertical_alignment="center")
@@ -15,7 +17,7 @@ with col_titulo:
 conn = st.connection("gsheets", type=GSheetsConnection)
 df = conn.read(ttl=60)
 
-tab_mapa, = st.tabs(["Ver Mapa"])
+tab_mapa, tab_lista = st.tabs(["Ver Mapa", "Lista de lugares"])
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
@@ -57,3 +59,45 @@ with tab_mapa:
 st.divider()
 url_tg = "https://t.me/MascotApp"
 st.markdown(f"¿No encuentras un lugar? Puede enviar sugerencias e informes a través de nuestro Telegram [t.me/MascotApp]({url_tg})")
+
+with tab_lista:
+    st.subheader("Lugares ordenados por cercanía", anchor=False)
+    
+    categorias_lista = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
+    cat_lista = st.selectbox("Filtrar lista por categoría:", categorias_lista, key="filtro_lista")
+    
+    df_lista = df.copy()
+    if cat_lista != "Todas":
+        df_lista = df_lista[df_lista["categoria"].astype(str) == cat_lista]
+
+    ubicacion = get_geolocation()
+
+    if ubicacion and "coords" in ubicacion:
+        mi_lat = ubicacion["coords"]["latitude"]
+        mi_lon = ubicacion["coords"]["longitude"]
+
+        def calcular_km(row):
+            R = 6371.0
+            lat1, lon1 = math.radians(mi_lat), math.radians(mi_lon)
+            lat2, lon2 = math.radians(float(row["lat"])), math.radians(float(row["lon"]))
+            dlat, dlon = lat2 - lat1, lon2 - lon1
+            a = math.sin(dlat / 2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2)**2
+            return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+        df_lista["distancia_km"] = df_lista.apply(calcular_km, axis=1)
+        df_lista = df_lista.sort_values("distancia_km")
+
+        for _, row in df_lista.iterrows():
+            dist = row["distancia_km"]
+            texto_dist = f"{int(dist * 1000)} metros" if dist < 1 else f"{dist:.1f} km"
+            horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
+            desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
+            
+            with st.container(border=True):
+                st.markdown(f"**{row['nombre']}** — 📍 *{texto_dist}*")
+                st.caption(f"{row.get('categoria', 'Veterinaria')} | Urgencias: {row['urgencias']} | Horario: {horario}")
+                st.write(f"Tel: {row['telefono']} — *{desc}*")
+                base = "https://google.com" + "/maps/dir/?api=1&destination="
+                st.link_button("Cómo llegar en Google Maps", f"{base}{row['lat']},{row['lon']}")
+    else:
+        st.info("Activa el permiso de ubicación en tu navegador para calcular cuál te queda más cerca.")
