@@ -88,8 +88,9 @@ with tab_mapa:
         st.link_button("🗺️ Cómo llegar en Google Maps", f"https://www.google.com/maps/dir/?api=1&destination={lat_click},{lon_click}", use_container_width=True)
     busqueda_mapa = st.text_input("Buscar...", "", key="busqueda_mapa")
 st.divider()
+url_form = "https://docs.google.com/forms/d/e/1FAIpQLSdwn8qJSIJSnrYPJGHDy7g0PRuefM24uP8-AKKY86llm2xFbw/viewform?usp=dialog"
 url_tg = "https://t.me/MascotApp"
-st.markdown(f"¿No encuentras un lugar? Puede enviar sugerencias e informes a través de nuestro Telegram [t.me/MascotApp]({url_tg})")
+st.markdown(f"¿No encuentras tu lugar en el mapa? [Responde este formulario]({url_form}). Puede enviar sugerencias e informes a través de nuestro Telegram [t.me/MascotApp]({url_tg})")
 
 with tab_lista:
     st.subheader("Lugares ordenados por cercanía", anchor=False)
