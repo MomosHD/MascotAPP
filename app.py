@@ -19,7 +19,6 @@ df = conn.read(ttl=60)
 ubicacion = get_geolocation()
 
 tab_mapa, tab_lista = st.tabs(["Ver Mapa", "Lista de lugares"])
-busqueda = st.text_input("Buscar...", "")
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
@@ -87,6 +86,7 @@ with tab_mapa:
         lat_click = mapa_data["last_object_clicked"]["lat"]
         lon_click = mapa_data["last_object_clicked"]["lng"]
         st.link_button("🗺️ Cómo llegar en Google Maps", f"https://www.google.com/maps/dir/?api=1&destination={lat_click},{lon_click}", use_container_width=True)
+        busqueda = st.text_input("Buscar...", "")
 st.divider()
 url_tg = "https://t.me/MascotApp"
 st.markdown(f"¿No encuentras un lugar? Puede enviar sugerencias e informes a través de nuestro Telegram [t.me/MascotApp]({url_tg})")
@@ -99,8 +99,8 @@ with tab_lista:
     busqueda_lista = st.text_input("Buscar...", "", key="busqueda_lista")
     
     df_lista = df.copy()
-    if busqueda.strip():
-        texto = busqueda.strip().lower()
+    if busqueda_lista.strip():
+        texto = busqueda_lista.strip().lower()
         df_lista = df_lista[
             df_lista["nombre"].astype(str).str.lower().str.contains(texto, na=False) |
             df_lista["descripcion"].astype(str).str.lower().str.contains(texto, na=False)
