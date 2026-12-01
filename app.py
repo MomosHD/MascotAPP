@@ -19,15 +19,28 @@ df = conn.read(ttl=60)
 ubicacion = get_geolocation()
 
 tab_mapa, tab_lista = st.tabs(["Ver Mapa", "Lista de lugares"])
+busqueda = st.text_input("Buscar por nombre o servicio (ej: domicilio, urgencias, San Benito...)", "")
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
     cat_elegida = st.selectbox("Filtrar por categoría:", categorias)
 
     if cat_elegida == "Todas":
-        df_filtrado = df
+        df_filtrado = df.copy()
     else:
-        df_filtrado = df[df["categoria"].astype(str) == cat_elegida]
+        df_filtrado = df[df["categoria"].astype(str) == cat_elegida].copy()
+
+    if busqueda.strip():
+        texto = busqueda.strip().lower()
+        df_filtrado = df_filtrado[
+            df_filtrado["nombre"].astype(str).str.lower().str.contains(texto, na=False) |
+            df_filtrado["descripcion"].astype(str).str.lower().str.contains(texto, na=False)
+        ]
+
+    if ubicacion and "coords" in ubicacion:
+        centro = [ubicacion["coords"]["latitude"], ubicacion["coords"]["longitude"]]
+    else:
+        centro = [-33.4895, -70.6775]
 
     if ubicacion and "coords" in ubicacion:
         centro = [ubicacion["coords"]["latitude"], ubicacion["coords"]["longitude"]]
@@ -85,8 +98,12 @@ with tab_lista:
     cat_lista = st.selectbox("Filtrar lista por categoría:", categorias_lista, key="filtro_lista")
     
     df_lista = df.copy()
-    if cat_lista != "Todas":
-        df_lista = df_lista[df_lista["categoria"].astype(str) == cat_lista]
+    if busqueda.strip():
+        texto = busqueda.strip().lower()
+        df_lista = df_lista[
+            df_lista["nombre"].astype(str).str.lower().str.contains(texto, na=False) |
+            df_lista["descripcion"].astype(str).str.lower().str.contains(texto, na=False)
+            ]
 
     if ubicacion and "coords" in ubicacion:
         mi_lat = ubicacion["coords"]["latitude"]
