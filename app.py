@@ -96,6 +96,7 @@ with tab_lista:
     
     categorias_lista = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
     cat_lista = st.selectbox("Filtrar lista por categoría:", categorias_lista, key="filtro_lista")
+    busqueda_lista = st.text_input("Buscar...", "", key="busqueda_lista")
     
     df_lista = df.copy()
     if busqueda.strip():
