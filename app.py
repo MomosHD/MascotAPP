@@ -19,7 +19,7 @@ df = conn.read(ttl=60)
 ubicacion = get_geolocation()
 
 tab_mapa, tab_lista = st.tabs(["Ver Mapa", "Lista de lugares"])
-busqueda = st.text_input("Buscar por nombre o servicio (ej: domicilio, urgencias, San Benito...)", "")
+busqueda = st.text_input("Buscar...", "")
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
