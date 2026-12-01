@@ -29,8 +29,8 @@ with tab_mapa:
     else:
         df_filtrado = df[df["categoria"].astype(str) == cat_elegida].copy()
 
-    if busqueda.strip():
-        texto = busqueda.strip().lower()
+    if st.session_state.get("busqueda_mapa", "").strip():
+        texto = st.session_state.get("busqueda_mapa", "").strip().lower()
         df_filtrado = df_filtrado[
             df_filtrado["nombre"].astype(str).str.lower().str.contains(texto, na=False) |
             df_filtrado["descripcion"].astype(str).str.lower().str.contains(texto, na=False)
@@ -86,7 +86,7 @@ with tab_mapa:
         lat_click = mapa_data["last_object_clicked"]["lat"]
         lon_click = mapa_data["last_object_clicked"]["lng"]
         st.link_button("🗺️ Cómo llegar en Google Maps", f"https://www.google.com/maps/dir/?api=1&destination={lat_click},{lon_click}", use_container_width=True)
-        busqueda = st.text_input("Buscar...", "")
+        busqueda_mapa = st.text_input("Buscar...", ""), key="busqueda_mapa")
 st.divider()
 url_tg = "https://t.me/MascotApp"
 st.markdown(f"¿No encuentras un lugar? Puede enviar sugerencias e informes a través de nuestro Telegram [t.me/MascotApp]({url_tg})")
