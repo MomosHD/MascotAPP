@@ -16,6 +16,7 @@ with col_titulo:
 
 conn = st.connection("gsheets", type=GSheetsConnection)
 df = conn.read(ttl=60)
+ubicacion = get_geolocation()
 
 tab_mapa, tab_lista = st.tabs(["Ver Mapa", "Lista de lugares"])
 
@@ -28,7 +29,24 @@ with tab_mapa:
     else:
         df_filtrado = df[df["categoria"].astype(str) == cat_elegida]
 
-    mapa = folium.Map(location=[-33.5225, -70.6865], zoom_start=14)
+        if ubicacion and "coords" in ubicacion:
+        centro = [ubicacion["coords"]["latitude"], ubicacion["coords"]["longitude"]]
+    else:
+        centro = [-33.5225, -70.6865]
+
+    mapa = folium.Map(location=centro, zoom_start=15)
+
+    if ubicacion and "coords" in ubicacion:
+        folium.CircleMarker(
+            location=centro,
+            radius=8,
+            color="white",
+            weight=2,
+            fill=True,
+            fill_color="#1A73E8",
+            fill_opacity=1.0,
+            popup="Tu ubicación"
+        ).add_to(mapa)
 
     for _, row in df_filtrado.iterrows():
         cat = row["categoria"] if pd.notna(row.get("categoria")) else "Veterinaria"
@@ -69,8 +87,6 @@ with tab_lista:
     df_lista = df.copy()
     if cat_lista != "Todas":
         df_lista = df_lista[df_lista["categoria"].astype(str) == cat_lista]
-
-    ubicacion = get_geolocation()
 
     if ubicacion and "coords" in ubicacion:
         mi_lat = ubicacion["coords"]["latitude"]
