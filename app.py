@@ -29,7 +29,7 @@ with tab_mapa:
     else:
         df_filtrado = df[df["categoria"].astype(str) == cat_elegida]
 
-        if ubicacion and "coords" in ubicacion:
+    if ubicacion and "coords" in ubicacion:
         centro = [ubicacion["coords"]["latitude"], ubicacion["coords"]["longitude"]]
     else:
         centro = [-33.5225, -70.6865]
