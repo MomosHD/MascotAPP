@@ -39,12 +39,12 @@ with tab_mapa:
     if ubicacion and "coords" in ubicacion:
         centro = [ubicacion["coords"]["latitude"], ubicacion["coords"]["longitude"]]
     else:
-        centro = [-33.4895, -70.6775]
+        centro = [-33.444510, -70.654233]
 
     if ubicacion and "coords" in ubicacion:
         centro = [ubicacion["coords"]["latitude"], ubicacion["coords"]["longitude"]]
     else:
-        centro = [-33.5225, -70.6865]
+        centro = [-33.444510, -70.654233]
 
     mapa = folium.Map(location=centro, zoom_start=15)
 
