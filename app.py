@@ -65,7 +65,7 @@ with tab_mapa:
         if "Tienda" in str(cat):
             color = "orange"
             icono = "shopping-cart"
-        elif "Parque" in str(cat)
+        elif "Parque" in str(cat):
             color = "green"
             icono = "tree-deciduous"
         elif "Urgencias" in str(cat) or "Sí" in str(row["urgencias"]):
