@@ -6,7 +6,7 @@ import pandas as pd
 from streamlit_js_eval import get_geolocation
 import math
 
-st.set_page_config(page_title="MascotAPP", page_icon="🐾", layout="wide")
+st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
 col_logo, col_titulo = st.columns([1, 5], vertical_alignment="center")
 with col_logo:
     st.image("Logo.png", width=65)
