@@ -20,7 +20,7 @@ conn_cuentas = st.connection("cuentas", type=GSheetsConnection)
 df_cuentas = conn_cuentas.read(ttl=60)
 ubicacion = get_geolocation()
 
-tab_mapa, tab_lista, tab_perfil = st.tabs(["Ver Mapa", "Lista de lugares", "Ver perfil"])
+tab_mapa, tab_lista, tab_perfil = st.tabs(["Ver Mapa", "Lista de Lugares", "Cuenta"])
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas", "Parque para mascotas"]
@@ -182,8 +182,8 @@ with tab_perfil:
     else:
         datos = st.session_state["usuario_activo"]
         with st.container(border=True):
-            st.markdown(f"**Usuario:** {datos['usuario']}")
-            st.markdown(f"**Cuenta creada el:** {datos['creado']}")
+            st.markdown(f"**Nombre de usuario:** {datos['usuario']}")
+            st.markdown(f"**Fecha de creación:** {datos['creado']}")
         
         if st.button("Cerrar sesión"):
             st.session_state["usuario_activo"] = None
