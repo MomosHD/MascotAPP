@@ -183,6 +183,7 @@ with tab_perfil:
         datos = st.session_state["usuario_activo"]
         with st.container(border=True):
             st.markdown(f"**Nombre de usuario:** {datos['usuario']}")
+            st.markdown(f"**Correo electrónico:** {datos.get('correo', 'Sin correo electrónico')}")
             st.markdown(f"**Fecha de creación:** {datos['creado']}")
         
         if st.button("Cerrar sesión"):
