@@ -83,7 +83,7 @@ with tab_mapa:
             icon=folium.Icon(color=color, icon=icono)
         ).add_to(mapa)
 
-    mapa_data = st_folium(mapa, width=750, height=500)
+    mapa_data = st_folium(mapa, width=750, height=450)
 
     if mapa_data and mapa_data.get("last_object_clicked") and mapa_data.get("last_object_clicked_popup"):
         lat_click = mapa_data["last_object_clicked"]["lat"]
