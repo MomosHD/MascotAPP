@@ -152,6 +152,12 @@ with tab_perfil:
     
     if "usuario_activo" not in st.session_state:
         st.session_state["usuario_activo"] = None
+    if st.session_state["usuario_activo"] is None and "user" in st.query_params:
+        user_url = st.query_params["user"]
+        encontrado = df_cuentas[df_cuentas["usuario"].astype(str).str.strip() == user_url]
+        if not encontrado.empty:
+            st.session_state["usuario_activo"] = encontrado.iloc[0].to_dict()
+            
 
     if st.session_state["usuario_activo"] is None:
         st.write("Inicia sesión para ver tus datos de cuenta:")
@@ -165,6 +171,7 @@ with tab_perfil:
             ]
             if not coincidencia.empty:
                 st.session_state["usuario_activo"] = coincidencia.iloc[0].to_dict()
+                st.query_params["user"] = str(coincidencia.iloc[0]["usuario"]).strip()
                 st.rerun()
             else:
                 st.error("Usuario o contraseña incorrectos (o tu cuenta aún está pendiente de activación).")
@@ -180,4 +187,5 @@ with tab_perfil:
         
         if st.button("Cerrar sesión"):
             st.session_state["usuario_activo"] = None
+            st.query_params.clear
             st.rerun()
