@@ -103,6 +103,8 @@ with tab_lista:
     busqueda_lista = st.text_input("Buscar...", "", key="busqueda_lista")
     
     df_lista = df.copy()
+    if cat_lista != "Todas":
+        df_lista = df_lista[df_lista["categoria"].astype(str).str.strip() == cat_lista]
     if busqueda_lista.strip():
         texto = busqueda_lista.strip().lower()
         df_lista = df_lista[
