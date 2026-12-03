@@ -16,9 +16,11 @@ with col_titulo:
 
 conn = st.connection("gsheets", type=GSheetsConnection)
 df = conn.read(ttl=60)
+conn_cuentas = st.connection("cuentas", type=GSheetsConnection)
+df_cuentas = conn_cuentas.read(ttl=60)
 ubicacion = get_geolocation()
 
-tab_mapa, tab_lista = st.tabs(["Ver Mapa", "Lista de lugares"])
+tab_mapa, tab_lista, tab_perfil = st.tabs(["Ver Mapa", "Lista de lugares", "Ver perfil"])
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas", "Parque para mascotas"]
@@ -76,7 +78,8 @@ with tab_mapa:
             icono = "plus-sign"
         horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
         desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
-        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i>"
+        creador = row["creador"] if pd.notna(row.get("creador")) else "Anónimo"
+        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i><br><small>Creado por: {creador}</small>"
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
@@ -137,7 +140,44 @@ with tab_lista:
                 st.markdown(f"**{row['nombre']}** — 📍 *{texto_dist}*")
                 st.caption(f"{row.get('categoria', 'Veterinaria')} | Urgencias: {row['urgencias']} | Horario: {horario}")
                 st.write(f"Tel: {row['telefono']} — *{desc}*")
+                creador = row["creador"] if pd.notna(row.get("creador")) else "Anónimo"
+                st.caption(f"Creado por: {creador}")
                 base = "https://google.com" + "/maps/dir/?api=1&destination="
                 st.link_button("Cómo llegar en Google Maps", f"{base}{row['lat']},{row['lon']}")
     else:
         st.info("Activa el permiso de ubicación en tu navegador para calcular cuál te queda más cerca.")
+
+with tab_perfil:
+    st.subheader("Mi Perfil", anchor=False)
+    
+    if "usuario_activo" not in st.session_state:
+        st.session_state["usuario_activo"] = None
+
+    if st.session_state["usuario_activo"] is None:
+        st.write("Inicia sesión para ver tus datos de cuenta:")
+        user_input = st.text_input("Nombre de usuario", key="login_user")
+        pass_input = st.text_input("Contraseña", type="password", key="login_pass")
+        
+        if st.button("Iniciar sesión"):
+            coincidencia = df_cuentas[
+                (df_cuentas["usuario"].astype(str).str.strip() == user_input.strip()) &
+                (df_cuentas["clave"].astype(str).str.strip() == pass_input.strip())
+            ]
+            if not coincidencia.empty:
+                st.session_state["usuario_activo"] = coincidencia.iloc[0].to_dict()
+                st.rerun()
+            else:
+                st.error("Usuario o contraseña incorrectos (o tu cuenta aún está pendiente de activación).")
+        
+        st.write("---")
+        st.write("¿Aún no tienes cuenta?")
+        st.link_button("Registrarse (Completar formulario)", st.secrets["form_registro"])
+    else:
+        datos = st.session_state["usuario_activo"]
+        with st.container(border=True):
+            st.markdown(f"**Usuario:** {datos['usuario']}")
+            st.markdown(f"**Cuenta creada el:** {datos['creado']}")
+        
+        if st.button("Cerrar sesión"):
+            st.session_state["usuario_activo"] = None
+            st.rerun()
