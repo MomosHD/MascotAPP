@@ -21,7 +21,7 @@ ubicacion = get_geolocation()
 tab_mapa, tab_lista = st.tabs(["Ver Mapa", "Lista de lugares"])
 
 with tab_mapa:
-    categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
+    categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas", "Parque para mascotas"]
     cat_elegida = st.selectbox("Filtrar por categoría:", categorias)
 
     if cat_elegida == "Todas":
@@ -65,6 +65,9 @@ with tab_mapa:
         if "Tienda" in str(cat):
             color = "orange"
             icono = "shopping-cart"
+        elif "Parque" in str(cat)
+            color = "green"
+            icono = "tree-deciduous"
         elif "Urgencias" in str(cat) or "Sí" in str(row["urgencias"]):
             color = "red"
             icono = "plus-sign"
@@ -95,7 +98,7 @@ st.markdown(f"¿No encuentras tu lugar en el mapa? [Responde este formulario]({u
 with tab_lista:
     st.subheader("Lugares ordenados por cercanía", anchor=False)
     
-    categorias_lista = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas"]
+    categorias_lista = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas", "Parque para mascotas"]
     cat_lista = st.selectbox("Filtrar lista por categoría:", categorias_lista, key="filtro_lista")
     busqueda_lista = st.text_input("Buscar...", "", key="busqueda_lista")
     
