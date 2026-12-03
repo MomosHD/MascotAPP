@@ -20,10 +20,10 @@ interactivo, O también dormir por un tiempo la página de Streamlit
 tráfico por 12 horas, Streamlit dormira la página web hasta que
 yo despierte la aplicación, Asi que tener en cuenta de que
 durante la noche, podría no estar disponible
-5- Agregar lugares: No contamos con un formulario para enviar
+5- Agregar lugares: No contamos con un formulario interno para enviar
 sugerencias, añadir lugares, o informar un problema, cualquiera
 de estas 3 opciones debe hacerse en nuestro grupo de Telegram:
-t.me/MascotApp o en el formulario que se muestra en la web.
+t.me/MascotApp o en el formulario externo que se muestra en la web.
 
 Créditos: OpenStreetMap, 🇺🇦 Leaflet, Google Gemini y Anthropic Claude.
 Gracias por leer...
