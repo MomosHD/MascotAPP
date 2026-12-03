@@ -148,7 +148,7 @@ with tab_lista:
         st.info("Activa el permiso de ubicación en tu navegador para calcular cuál te queda más cerca.")
 
 with tab_perfil:
-    st.subheader("Mi Perfil", anchor=False)
+    st.subheader("Mi cuenta", anchor=False)
     
     if "usuario_activo" not in st.session_state:
         st.session_state["usuario_activo"] = None
