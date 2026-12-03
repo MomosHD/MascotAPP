@@ -23,12 +23,7 @@ durante la noche, podría no estar disponible
 5- Agregar lugares: No contamos con un formulario para enviar
 sugerencias, añadir lugares, o informar un problema, cualquiera
 de estas 3 opciones debe hacerse en nuestro grupo de Telegram:
-t.me/MascotApp
-
-En caso del detalle 3, si se llega a bloquear el mapa de OpenStreetMap,
-se podria usar una alternativa que detecta tu ubicación y muestra
-una lista de los lugares más cercanos a tu ubicación, Podria
-tomar en cuenta eso para una nueva sección de la página web.
+t.me/MascotApp o en el formulario que se muestra en la web.
 
 Créditos: OpenStreetMap, 🇺🇦 Leaflet, Google Gemini y Anthropic Claude.
 Gracias por leer...
