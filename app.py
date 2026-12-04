@@ -194,9 +194,9 @@ with tab_perfil:
             st.query_params.clear
             st.rerun()
 
-     if str(datos["usuario"]).strip() == "MomosHD":
-         st.write("---")
-         st.caption("Encriptar")
-         nueva_pass = st.text_input("Key:", key="admin_hash")
-         if nueva_pass:
-             st.code(hashlib.sha256(nueva_pass.strip().encode()).hexdigest())
+        if str(datos["usuario"]).strip() == "MomosHD":
+            st.write("---")
+            st.caption("Encriptar")
+            nueva_pass = st.text_input("Key:", key="admin_hash")
+            if nueva_pass:
+                st.code(hashlib.sha256(nueva_pass.strip().encode()).hexdigest())
