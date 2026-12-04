@@ -5,6 +5,7 @@ from streamlit_gsheets import GSheetsConnection
 import pandas as pd
 from streamlit_js_eval import get_geolocation
 import math
+import hashlib
 
 st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
 col_logo, col_titulo = st.columns([1, 5], vertical_alignment="center")
@@ -164,11 +165,13 @@ with tab_perfil:
         user_input = st.text_input("Nombre de usuario", key="login_user")
         pass_input = st.text_input("Contraseña", type="password", key="login_pass")
         
-        if st.button("Iniciar sesión"):
-            coincidencia = df_cuentas[
-                (df_cuentas["usuario"].astype(str).str.strip() == user_input.strip()) &
-                (df_cuentas["clave"].astype(str).str.strip() == pass_input.strip())
-            ]
+    if st.button("Iniciar sesión"):
+         clave_hash = hashlib.sha256(pass_input.strip().encode()).hexdigest()
+         coincidencia = df_cuentas[
+             (df_cuentas["usuario"].astype(str).str.strip() == user_input.strip()) &
+             (df_cuentas["clave"].astype(str).str.strip() == clave_hash)
+                 ]
+                 
             if not coincidencia.empty:
                 st.session_state["usuario_activo"] = coincidencia.iloc[0].to_dict()
                 st.query_params["user"] = str(coincidencia.iloc[0]["usuario"]).strip()
@@ -190,3 +193,10 @@ with tab_perfil:
             st.session_state["usuario_activo"] = None
             st.query_params.clear
             st.rerun()
+
+     if str(datos["usuario"]).strip() == "MomosHD":
+         st.write("---")
+         st.caption("Encriptar")
+         nueva_pass = st.text_input("Key:", key="admin_hash")
+         if nueva_pass:
+             st.code(hashlib.sha256(nueva_pass.strip().encode()).hexdigest())
