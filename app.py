@@ -188,7 +188,10 @@ with tab_perfil:
          st.link_button("Registrarse (Completar formulario)", st.secrets["form_registro"])
     else:
         raw = st.session_state["usuario_activo"]
-        datos = dict(raw[0]) if isinstance(raw, (list, tuple)) else (raw.iloc[0].to_dict() if hasattr(raw, "iloc") else dict(raw))
+        if not isinstance(raw, dict):
+            st.session_state["usuario_activo"] = None
+            st.rerun()
+        datos = raw
         with st.container(border=True):
             st.markdown(f"**Nombre de usuario:** {datos['usuario']}")
             st.markdown(f"**Correo electrónico:** {datos.get('correo', 'Sin correo electrónico')}")
