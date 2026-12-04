@@ -153,6 +153,7 @@ with tab_perfil:
     
     if "usuario_activo" not in st.session_state:
         st.session_state["usuario_activo"] = None
+
     if st.session_state["usuario_activo"] is None and "token" in st.query_params:
         token_url = st.query_params["token"]
         for _, fila in df_cuentas.iterrows():
@@ -160,38 +161,31 @@ with tab_perfil:
             if token_real == token_url:
                 st.session_state["usuario_activo"] = fila.to_dict()
                 break
-            
 
     if st.session_state["usuario_activo"] is None:
-        st.write("Inicia sesión para ver tus datos de cuenta:")
         user_input = st.text_input("Nombre de usuario", key="login_user")
         pass_input = st.text_input("Contraseña", type="password", key="login_pass")
         
-    if st.button("Iniciar sesión"):
-         clave_hash = hashlib.sha256(pass_input.strip().encode()).hexdigest()
-         coincidencia = df_cuentas[
-             (df_cuentas["usuario"].astype(str).str.strip() == user_input.strip()) &
-             (df_cuentas["clave"].astype(str).str.strip() == clave_hash)
-                 ]
-                 
-         if not coincidencia.empty:
-            fila = coincidencia.iloc[0]
-            st.session_state["usuario_activo"] = fila.to_dict()
-            token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
-            st.query_params["token"] = token_real
-            st.rerun()
-         else:
-                st.error("Usuario o contraseña incorrectos (o tu cuenta aún está pendiente de activación).")
+        if st.button("Iniciar sesión"):
+            clave_hash = hashlib.sha256(pass_input.strip().encode()).hexdigest()
+            coincidencia = df_cuentas[
+                (df_cuentas["usuario"].astype(str).str.strip() == user_input.strip()) &
+                (df_cuentas["clave"].astype(str).str.strip() == clave_hash)
+            ]
+            if not coincidencia.empty:
+                fila = coincidencia.iloc[0]
+                st.session_state["usuario_activo"] = fila.to_dict()
+                token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
+                st.query_params["token"] = token_real
+                st.rerun()
+            else:
+                st.error("Usuario o contraseña incorrectos.")
         
-         st.write("---")
-         st.write("¿Aún no tienes cuenta?")
-         st.link_button("Registrarse (Completar formulario)", st.secrets["form_registro"])
+        st.write("---")
+        st.write("¿Aún no tienes cuenta?")
+        st.link_button("Registrarse (Completar formulario)", st.secrets["form_registro"])
     else:
-        raw = st.session_state["usuario_activo"]
-        if not isinstance(raw, dict):
-            st.session_state["usuario_activo"] = None
-            st.rerun()
-        datos = raw
+        datos = st.session_state["usuario_activo"]
         with st.container(border=True):
             st.markdown(f"**Nombre de usuario:** {datos['usuario']}")
             st.markdown(f"**Correo electrónico:** {datos.get('correo', 'Sin correo electrónico')}")
@@ -199,7 +193,7 @@ with tab_perfil:
         
         if st.button("Cerrar sesión"):
             st.session_state["usuario_activo"] = None
-            st.query_params.clear
+            st.query_params.clear()
             st.rerun()
 
         if str(datos["usuario"]).strip() == "MomosHD":
