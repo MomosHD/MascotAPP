@@ -172,11 +172,11 @@ with tab_perfil:
              (df_cuentas["clave"].astype(str).str.strip() == clave_hash)
                  ]
                  
-            if not coincidencia.empty:
+         if not coincidencia.empty:
                 st.session_state["usuario_activo"] = coincidencia.iloc[0].to_dict()
                 st.query_params["user"] = str(coincidencia.iloc[0]["usuario"]).strip()
                 st.rerun()
-            else:
+         else:
                 st.error("Usuario o contraseña incorrectos (o tu cuenta aún está pendiente de activación).")
         
         st.write("---")
