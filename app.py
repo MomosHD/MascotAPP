@@ -154,12 +154,12 @@ with tab_perfil:
     if "usuario_activo" not in st.session_state:
         st.session_state["usuario_activo"] = None
     if st.session_state["usuario_activo"] is None and "token" in st.query_params:
-    token_url = st.query_params["token"]
-    for _, fila in df_cuentas.iterrows():
-        token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
-        if token_real == token_url:
-            st.session_state["usuario_activo"] = fila.to_dict()
-            break
+        token_url = st.query_params["token"]
+        for _, fila in df_cuentas.iterrows():
+            token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
+            if token_real == token_url:
+                st.session_state["usuario_activo"] = fila.to_dict()
+                break
             
 
     if st.session_state["usuario_activo"] is None:
