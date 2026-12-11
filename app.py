@@ -7,6 +7,7 @@ import pandas as pd
 from streamlit_js_eval import get_geolocation
 import math
 import hashlib
+import os
 
 st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
 components.html(
@@ -233,13 +234,17 @@ with tab_perfil:
         pass_input = st.text_input("Contraseña", type="password", key="login_pass")
         
         if st.button("Iniciar sesión"):
-            clave_hash = hashlib.sha256(pass_input.strip().encode()).hexdigest()
-            coincidencia = df_cuentas[
-                (df_cuentas["usuario"].astype(str).str.strip() == user_input.strip()) &
-                (df_cuentas["clave"].astype(str).str.strip() == clave_hash)
-            ]
+            coincidencia = df_cuentas[df_cuentas["usuario"].astype(str).str.strip() == user_input.strip()]
+            acceso_ok = False
             if not coincidencia.empty:
                 fila = coincidencia.iloc[0]
+                guardado = str(fila["clave"]).strip()
+                if "$" in guardado:
+                    sal_hex, hash_real = guardado.split("$", 1)
+                    hash_intento = hashlib.pbkdf2_hmac("sha256", pass_input.strip().encode(), bytes.fromhex(sal_hex), 100000).hex()
+                    acceso_ok = (hash_intento == hash_real)
+            
+            if acceso_ok:
                 st.session_state["usuario_activo"] = fila.to_dict()
                 token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
                 st.query_params["token"] = token_real
@@ -267,4 +272,6 @@ with tab_perfil:
             st.caption("Encriptar🫪")
             nueva_pass = st.text_input("Key:", key="admin_hash")
             if nueva_pass:
-                st.code(hashlib.sha256(nueva_pass.strip().encode()).hexdigest())
+                sal = os.urandom(16)
+                dk = hashlib.pbkdf2_hmac("sha256", nueva_pass.strip().encode(), sal, 100000)
+                st.code(f"{sal.hex()}${dk.hex()}")
