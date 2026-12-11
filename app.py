@@ -8,6 +8,56 @@ import math
 import hashlib
 
 st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
+components.html(
+    """
+    <script>
+    const doc = window.parent.document;
+
+    if (!doc.getElementById('twemoji-css')) {
+      const style = doc.createElement('style');
+      style.id = 'twemoji-css';
+      style.textContent = `
+        img.emoji {
+          height: 1em;
+          width: 1em;
+          margin: 0 .05em 0 .1em;
+          vertical-align: -0.1em;
+        }
+      `;
+      doc.head.appendChild(style);
+    }
+
+    const parseAll = () => {
+      const tw = window.parent.twemoji;
+      if (!tw) return;
+      tw.parse(doc.body, {
+        base: 'https://jsdelivr.net',
+        folder: 'svg',
+        ext: '.svg',
+      });
+    };
+
+    if (!doc.getElementById('twemoji-script')) {
+      const s = doc.createElement('script');
+      s.id = 'twemoji-script';
+      s.src = 'https://jsdelivr.net';
+      s.crossOrigin = 'anonymous';
+      s.onload = () => {
+        parseAll();
+        if (!window.parent.__twemojiObserver) {
+          const obs = new MutationObserver(() => parseAll());
+          obs.observe(doc.body, { childList: true, subtree: true });
+          window.parent.__twemojiObserver = obs;
+        }
+      };
+      doc.head.appendChild(s);
+    } else {
+      parseAll();
+    }
+    </script>
+    """,
+    height=0,
+)
 col_logo, col_titulo = st.columns([1, 5], vertical_alignment="center")
 with col_logo:
     st.image("Logo.png", width=65)
