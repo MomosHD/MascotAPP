@@ -28,13 +28,18 @@ components.html(
       doc.head.appendChild(style);
     }
 
+    let scheduled = false;
     const parseAll = () => {
       const tw = window.parent.twemoji;
-      if (!tw) return;
-      tw.parse(doc.body, {
-        base: 'https://jsdelivr.net',
-        folder: 'svg',
-        ext: '.svg',
+      if (!tw || scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        tw.parse(doc.body, {
+          base: 'https://jsdelivr.net',
+          folder: 'svg',
+          ext: '.svg',
+        });
       });
     };
 
@@ -45,6 +50,7 @@ components.html(
       s.crossOrigin = 'anonymous';
       s.onload = () => {
         parseAll();
+        setTimeout(parseAll, 400);
         if (!window.parent.__twemojiObserver) {
           const obs = new MutationObserver(() => parseAll());
           obs.observe(doc.body, { childList: true, subtree: true });
@@ -54,6 +60,7 @@ components.html(
       doc.head.appendChild(s);
     } else {
       parseAll();
+      setTimeout(parseAll, 400);
     }
     </script>
     """,
