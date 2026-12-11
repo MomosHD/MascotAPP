@@ -3,7 +3,7 @@ poder encontrar veterinarios y servicios para mascotas cerca de ti
 
 -------DETALLES A TENER EN CUENTA-------
 1- Este proyecto (asegúrese de entender bien esta parte) fue hecho
-por el apoyo de 2 IAs, Gemini y Claude Code en un 70% del trabajo,
+por el apoyo de Gemini en un 70% del trabajo,
 por lo que el proyecto puede contener errores y no estar bien
 adaptado
 2- Este proyecto es de código abierto: Se permite tomar el código
@@ -25,5 +25,5 @@ sugerencias, añadir lugares, o informar un problema, cualquiera
 de estas 3 opciones debe hacerse en nuestro grupo de Telegram:
 t.me/MascotApp o en el formulario externo que se muestra en la web.
 
-Créditos: OpenStreetMap, 🇺🇦 Leaflet, Google Gemini y Anthropic Claude.
+Créditos: OpenStreetMap, 🇺🇦 Leaflet y Google Gemini.
 Gracias por leer...
