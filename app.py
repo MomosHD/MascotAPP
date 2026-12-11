@@ -221,17 +221,13 @@ with tab_perfil:
     if "usuario_activo" not in st.session_state:
         st.session_state["usuario_activo"] = None
 
-    token_guardado = streamlit_js_eval(js_expressions="localStorage.getItem('mascotapp_token')", key="leer_token")
-
-    if st.session_state["usuario_activo"] is None:
-        token_buscar = st.query_params.get("token") or token_guardado
-        if token_buscar:
-            for _, fila in df_cuentas.iterrows():
-                token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
-                if token_real == token_buscar:
-                    st.session_state["usuario_activo"] = fila.to_dict()
-                    st.query_params["token"] = token_real
-                    st.rerun()
+    if st.session_state["usuario_activo"] is None and "token" in st.query_params:
+        token_url = st.query_params["token"]
+        for _, fila in df_cuentas.iterrows():
+            token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
+            if token_real == token_url:
+                st.session_state["usuario_activo"] = fila.to_dict()
+                break
 
     if st.session_state["usuario_activo"] is None:
         user_input = st.text_input("Nombre de usuario", key="login_user")
@@ -252,7 +248,6 @@ with tab_perfil:
                 st.session_state["usuario_activo"] = fila.to_dict()
                 token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
                 st.query_params["token"] = token_real
-                streamlit_js_eval(js_expressions=f"localStorage.setItem('mascotapp_token', '{token_real}')", key="guardar_token")
                 st.rerun()
             else:
                 st.error("Usuario o contraseña incorrectos.")
@@ -270,7 +265,6 @@ with tab_perfil:
         if st.button("Cerrar sesión"):
             st.session_state["usuario_activo"] = None
             st.query_params.clear()
-            streamlit_js_eval(js_expressions="localStorage.removeItem('mascotapp_token')", key="borrar_token")
             st.rerun()
 
         if str(datos["usuario"]).strip() == "MomosHD":
