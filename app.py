@@ -87,7 +87,7 @@ conn_cuentas = st.connection("cuentas", type=GSheetsConnection)
 df_cuentas = conn_cuentas.read(ttl=60)
 ubicacion = get_geolocation()
 
-tab_mapa, tab_lista, tab_perfil = st.tabs(["Ver Mapa", "Lista de Lugares", "Cuenta"])
+tab_mapa, tab_lista, tab_perfil = st.tabs(["🌎Ver Mapa", "📍Lista de Lugares", "👤Cuenta"])
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas", "Parque para mascotas"]
@@ -264,7 +264,7 @@ with tab_perfil:
 
         if str(datos["usuario"]).strip() == "MomosHD":
             st.write("---")
-            st.caption("Encriptar")
+            st.caption("Encriptar🫪")
             nueva_pass = st.text_input("Key:", key="admin_hash")
             if nueva_pass:
                 st.code(hashlib.sha256(nueva_pass.strip().encode()).hexdigest())
