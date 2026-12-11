@@ -13,10 +13,13 @@ components.html(
     """
     <script>
     const doc = window.parent.document;
+    const host = "https://cdn." + "jsdelivr.net";
+    const scriptUrl = host + "/npm/@twemoji/api@latest/dist/twemoji.min.js";
+    const assetsBase = host + "/gh/jdecked/twemoji@latest/assets/";
 
-    if (!doc.getElementById('twemoji-css')) {
-      const style = doc.createElement('style');
-      style.id = 'twemoji-css';
+    if (!doc.getElementById("twemoji-css")) {
+      const style = doc.createElement("style");
+      style.id = "twemoji-css";
       style.textContent = `
         img.emoji {
           height: 1em;
@@ -36,18 +39,23 @@ components.html(
       requestAnimationFrame(() => {
         scheduled = false;
         tw.parse(doc.body, {
-          base: 'https://jsdelivr.net',
-          folder: 'svg',
-          ext: '.svg',
+          base: assetsBase,
+          folder: "svg",
+          ext: ".svg",
         });
       });
     };
 
-    if (!doc.getElementById('twemoji-script')) {
-      const s = doc.createElement('script');
-      s.id = 'twemoji-script';
-      s.src = 'https://jsdelivr.net';
-      s.crossOrigin = 'anonymous';
+    const existing = doc.getElementById("twemoji-script");
+    if (existing && existing.src !== scriptUrl) {
+      existing.remove();
+    }
+
+    if (!doc.getElementById("twemoji-script")) {
+      const s = doc.createElement("script");
+      s.id = "twemoji-script";
+      s.src = scriptUrl;
+      s.crossOrigin = "anonymous";
       s.onload = () => {
         parseAll();
         setTimeout(parseAll, 400);
