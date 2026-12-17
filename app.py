@@ -17,8 +17,10 @@ components.html(
     const host = "https://cdn." + "jsdelivr.net";
     const scriptUrl = host + "/npm/@twemoji/api@latest/dist/twemoji.min.js";
     const twemojiBase = host + "/gh/jdecked/twemoji@latest/assets/";
-    const momosBase = "https://raw." + "https://githubusercontent.com";
-    const apiMomos = "https://api." + "https://github.com";
+    const hRaw = ["raw", "githubusercontent", "com"].join(".");
+    const hApi = ["api", "github", "com"].join(".");
+    const momosBase = "https://" + hRaw + "/MomosHD/Momos-Painted/main/master/";
+    const apiMomos = "https://" + hApi + "/repos/MomosHD/Momos-Painted/contents/master?ref=main";
 
     if (!doc.getElementById("twemoji-css")) {
       const style = doc.createElement("style");
@@ -29,26 +31,43 @@ components.html(
           width: 1.15em;
           margin: 0 .05em 0 .1em;
           vertical-align: -0.2em;
+          display: inline;
         }
       `;
       doc.head.appendChild(style);
     }
 
-    let momosSet = window.parent.__momosSet || null;
-    if (!momosSet) {
-      fetch(apiMomos)
-        .then(r => r.json())
-        .then(files => {
-          if (Array.isArray(files)) {
-            momosSet = new Set(
-              files.filter(f => f.name.endsWith(".png")).map(f => f.name.replace(".png", "").toLowerCase())
-            );
-            window.parent.__momosSet = momosSet;
-            parseAll();
+    const reemplazarNuevos = () => {
+      const momosSet = window.parent.__momosSet;
+      if (!momosSet) return;
+      const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, null);
+      const nodos = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (n.parentElement && !["SCRIPT", "STYLE", "TEXTAREA", "INPUT"].includes(n.parentElement.tagName)) {
+          if (/[\u{1F000}-\u{1FAFF}]/u.test(n.nodeValue)) nodos.push(n);
+        }
+      }
+      nodos.forEach(nodo => {
+        const texto = nodo.nodeValue;
+        let cambiado = false;
+        let html = "";
+        for (const ch of texto) {
+          const hex = ch.codePointAt(0).toString(16).toLowerCase();
+          if (momosSet.has(hex)) {
+            html += `<img class="emoji" draggable="false" alt="${ch}" src="${momosBase}${hex}.png">`;
+            cambiado = true;
+          } else {
+            html += ch.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
           }
-        })
-        .catch(() => {});
-    }
+        }
+        if (cambiado) {
+          const span = doc.createElement("span");
+          span.innerHTML = html;
+          nodo.replaceWith(...span.childNodes);
+        }
+      });
+    };
 
     let scheduled = false;
     const parseAll = () => {
@@ -57,16 +76,34 @@ components.html(
       scheduled = true;
       requestAnimationFrame(() => {
         scheduled = false;
+        const momosSet = window.parent.__momosSet;
         tw.parse(doc.body, {
           callback: function(icon, options) {
-            if (momosSet && momosSet.has(icon.toLowerCase())) {
-              return momosBase + icon.toLowerCase() + ".png";
+            const clean = icon.toLowerCase().replace(/-fe0f/g, "");
+            if (momosSet && (momosSet.has(icon.toLowerCase()) || momosSet.has(clean))) {
+              const archivo = momosSet.has(clean) ? clean : icon.toLowerCase();
+              return momosBase + archivo + ".png";
             }
             return twemojiBase + "svg/" + icon + ".svg";
           }
         });
+        reemplazarNuevos();
       });
     };
+
+    if (!window.parent.__momosSet) {
+      fetch(apiMomos)
+        .then(r => r.json())
+        .then(files => {
+          if (Array.isArray(files)) {
+            window.parent.__momosSet = new Set(
+              files.filter(f => f.name.endsWith(".png")).map(f => f.name.replace(".png", "").toLowerCase())
+            );
+            parseAll();
+          }
+        })
+        .catch(() => {});
+    }
 
     const existing = doc.getElementById("twemoji-script");
     if (existing && existing.src !== scriptUrl) {
