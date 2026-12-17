@@ -11,7 +11,7 @@ import os
 
 st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
 components.html(
-    """
+    r"""
     <script>
     const doc = window.parent.document;
     const host = "https://cdn." + "jsdelivr.net";
