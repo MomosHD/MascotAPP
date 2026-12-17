@@ -92,7 +92,7 @@ components.html(
     };
 
     if (!window.parent.__momosSet) {
-      fetch(apiMomos)
+     fetch(apiMomos + "&t=" + Date.now(), { cache: "no-store" })
         .then(r => r.json())
         .then(files => {
           if (Array.isArray(files)) {
