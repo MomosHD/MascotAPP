@@ -209,7 +209,7 @@ with tab_lista:
                 st.caption(f"{row.get('categoria', 'Veterinaria')} | Urgencias: {row['urgencias']} | Horario: {horario}")
                 st.write(f"Tel: {row['telefono']} — *{desc}*")
                 creador = row["creador"] if pd.notna(row.get("creador")) else "Anónimo"
-                st.caption(f"Creado por: {creador}")
+                st.caption(f"Editado por: {creador}")
                 base = "https://google.com" + "/maps/dir/?api=1&destination="
                 st.link_button("Cómo llegar en Google Maps", f"{base}{row['lat']},{row['lon']}")
     else:
