@@ -79,7 +79,7 @@ col_logo, col_titulo = st.columns([1, 5], vertical_alignment="center")
 with col_logo:
     st.image("Logo.png", width=65)
 with col_titulo:
-    st.markdown("### MascotApp: Veterinarios Cerca")
+    st.markdown("### MascotApp: Lugares para mascotas")
 
 
 conn = st.connection("gsheets", type=GSheetsConnection)
@@ -147,7 +147,7 @@ with tab_mapa:
         horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
         desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
         creador = row["creador"] if pd.notna(row.get("creador")) else "Anónimo"
-        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i><br><small>Creado por: {creador}</small>"
+        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i><br><small>Editado por: {creador}</small>"
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
