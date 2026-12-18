@@ -336,22 +336,26 @@ with tab_perfil:
                 dk = hashlib.pbkdf2_hmac("sha256", nueva_pass.strip().encode(), sal, 100000)
                 st.code(f"{sal.hex()}${dk.hex()}")
 with tab_ia:
-    st.subheader("Asistente MascotAPP", anchor=False)
-    st.caption("Pega tus coordenadas (ej: -33.4895, -70.6775) y dime qué buscas. Si no sabes sacarlas, pregúntame cómo hacerlo.")
+    st.subheader("Asistente MascotApp", anchor=False)
+    st.caption("Pega tus coordenadas (ej: -33.4895, -70.6775) y dime qué buscas. Si no sabes sacarlas, pregúntame cómo hacerlo. La IA puede cometer errores, así que verifica las respuestas.")
 
     if "mensajes_ia" not in st.session_state:
         st.session_state["mensajes_ia"] = []
 
-    for msg in st.session_state["mensajes_ia"]:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
+    chat_box = st.container()
+
+    with chat_box:
+        for msg in st.session_state["mensajes_ia"]:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
 
     prompt_usuario = st.chat_input("Escribe tus coordenadas o pregunta cómo obtenerlas...")
 
     if prompt_usuario:
         st.session_state["mensajes_ia"].append({"role": "user", "content": prompt_usuario})
-        with st.chat_message("user"):
-            st.markdown(prompt_usuario)
+        with chat_box:
+            with st.chat_message("user"):
+                st.markdown(prompt_usuario)
 
         coords = re.findall(r"-?\d+\.\d+", prompt_usuario)
         info_cercanos = ""
@@ -381,14 +385,14 @@ with tab_ia:
         REGLAS ESTRICTAS:
         1. Si el usuario envió coordenadas (se te entregará la lista ya calculada), recomiéndale los lugares más cercanos de esa lista según lo que pida (urgencias, tiendas, parques o general), indicando nombre, distancia exacta, horario y teléfono. Usa EXCLUSIVAMENTE los lugares entregados en el contexto; nunca inventes locales.
         2. Si el usuario no envió coordenadas pero pide buscar lugares cercanos o pregunta cómo conseguir sus coordenadas, explícale paso a paso de forma sencilla cómo obtenerlas desde Google Maps en el celular (mantener presionado el dedo sobre su ubicación en el mapa de Google Maps hasta que aparezca un pin rojo, deslizar la tarjeta inferior hacia arriba y copiar los dos números decimales como -33.4895, -70.6775).
-        3. Si el usuario pregunta cualquier otro tema que NO tenga relación con MascotAPP, ubicación de mascotas o cómo sacar coordenadas, rechaza responder amablemente diciendo: "Lo siento, solo puedo ayudarte a encontrar lugares cercanos en MascotAPP o explicarte cómo obtener tus coordenadas en Google Maps."
+        3. Si el usuario pregunta cualquier otro tema que NO tenga relación con MascotApp, ubicación de mascotas o cómo sacar coordenadas, rechaza responder amablemente diciendo: "Lo siento, solo puedo ayudarte a encontrar lugares cercanos en MascotApp o explicarte cómo obtener tus coordenadas en Google Maps."
         """
 
         historial_gemini = []
         for m in st.session_state["mensajes_ia"][:-1]:
             rol = "model" if m["role"] == "assistant" else "user"
             historial_gemini.append({"role": rol, "parts": [{"text": m["content"]}]})
-        
+
         historial_gemini.append({"role": "user", "parts": [{"text": f"{info_cercanos}\n\nMensaje del usuario: {prompt_usuario}"}]})
 
         client = genai.Client(api_key=st.secrets["gemini_api_key"])
@@ -399,5 +403,6 @@ with tab_ia:
         )
 
         st.session_state["mensajes_ia"].append({"role": "assistant", "content": respuesta.text})
-        with st.chat_message("assistant"):
-            st.markdown(respuesta.text)
+        with chat_box:
+            with st.chat_message("assistant"):
+                st.markdown(respuesta.text)
