@@ -384,7 +384,7 @@ with tab_ia:
         3. Si el usuario pregunta cualquier otro tema que NO tenga relación con MascotAPP, ubicación de mascotas o cómo sacar coordenadas, rechaza responder amablemente diciendo: "Lo siento, solo puedo ayudarte a encontrar lugares cercanos en MascotAPP o explicarte cómo obtener tus coordenadas en Google Maps."
         """
 
-                historial_gemini = []
+        historial_gemini = []
         for m in st.session_state["mensajes_ia"][:-1]:
             rol = "model" if m["role"] == "assistant" else "user"
             historial_gemini.append({"role": rol, "parts": [{"text": m["content"]}]})
