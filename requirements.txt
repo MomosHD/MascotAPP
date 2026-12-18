@@ -3,3 +3,4 @@ folium
 streamlit-folium
 st-gsheets-connection
 streamlit-js-eval
+google-genai
