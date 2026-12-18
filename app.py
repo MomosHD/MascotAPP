@@ -337,7 +337,7 @@ with tab_perfil:
                 st.code(f"{sal.hex()}${dk.hex()}")
 with tab_ia:
     st.subheader("Asistente MascotApp", anchor=False)
-    st.caption("Pega tus coordenadas (ej: -33.4895, -70.6775) y dime qué buscas. Si no sabes sacarlas, pregúntame cómo hacerlo. La IA puede cometer errores, así que verifica las respuestas.")
+    st.caption("Pide lugares cerca tuyo (usando tu GPS), por comuna (ej: en Pedro Aguirre Cerda) o pega unas coordenadas.")
 
     if "mensajes_ia" not in st.session_state:
         st.session_state["mensajes_ia"] = []
@@ -349,7 +349,7 @@ with tab_ia:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-    prompt_usuario = st.chat_input("Escribe tus coordenadas o pregunta cómo obtenerlas...")
+    prompt_usuario = st.chat_input("Pregunta por lugares cerca tuyo, por comuna o pega coordenadas...")
 
     if prompt_usuario:
         st.session_state["mensajes_ia"].append({"role": "user", "content": prompt_usuario})
@@ -358,10 +358,27 @@ with tab_ia:
                 st.markdown(prompt_usuario)
 
         coords = re.findall(r"-?\d+\.\d+", prompt_usuario)
-        info_cercanos = ""
+        pide_cerca_mio = any(p in prompt_usuario.lower() for p in ["cerca mio", "cerca mío", "cerca de mi", "cerca de mí", "mi ubicacion", "mi ubicación", "donde estoy"])
+
+        u_lat, u_lon = None, None
+        estado_gps = "NO_PEDIDO"
 
         if len(coords) >= 2:
             u_lat, u_lon = float(coords[0]), float(coords[1])
+            estado_gps = "OK"
+        elif pide_cerca_mio:
+            if ubicacion and "coords" in ubicacion:
+                u_lat = ubicacion["coords"]["latitude"]
+                u_lon = ubicacion["coords"]["longitude"]
+                estado_gps = "OK"
+            else:
+                estado_gps = "SIN_PERMISO"
+
+        contexto_datos = ""
+
+        if estado_gps == "SIN_PERMISO":
+            contexto_datos = "ESTADO: El usuario pidió lugares cerca de su ubicación actual, pero el navegador NO tiene el GPS activado o aún está cargando."
+        elif estado_gps == "OK":
             df_ia = df.copy()
             def dist_ia(r):
                 R = 6371.0
@@ -370,22 +387,34 @@ with tab_ia:
                 a = math.sin(dlat/2)**2 + math.cos(math.radians(u_lat)) * math.cos(math.radians(float(r["lat"]))) * math.sin(dlon/2)**2
                 return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
             df_ia["dist_km"] = df_ia.apply(dist_ia, axis=1)
-            df_ia = df_ia.sort_values("dist_km").head(5)
+            df_cercanos = df_ia[df_ia["dist_km"] <= 5.0].sort_values("dist_km").head(5)
 
-            lista_txt = []
-            for _, r in df_ia.iterrows():
-                d_txt = f"{int(r['dist_km']*1000)} metros" if r["dist_km"] < 1 else f"{r['dist_km']:.1f} km"
-                lista_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) a {d_txt}. Urgencias: {r['urgencias']}. Horario: {r.get('horario', 'No especificado')}. Tel: {r['telefono']}. Desc: {r.get('descripcion', '')}")
-            info_cercanos = "LUGARES DE MASCOTAPP ORDENADOS POR CERCANÍA A LAS COORDENADAS DEL USUARIO:\n" + "\n".join(lista_txt)
+            if df_cercanos.empty:
+                contexto_datos = "ESTADO: No se encontraron lugares en MascotApp a menos de 5 km de esas coordenadas."
+            else:
+                lista_txt = []
+                for _, r in df_cercanos.iterrows():
+                    d_txt = f"{int(r['dist_km']*1000)} metros" if r["dist_km"] < 1 else f"{r['dist_km']:.1f} km"
+                    com = r["comuna"] if pd.notna(r.get("comuna")) else "No especificada"
+                    lista_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) en comuna {com} a {d_txt}. Urgencias: {r['urgencias']}. Horario: {r.get('horario', 'No especificado')}. Tel: {r['telefono']}. Desc: {r.get('descripcion', '')}")
+                contexto_datos = "LUGARES CERCANOS ENCONTRADOS (A MENOS DE 5 KM):\n" + "\n".join(lista_txt)
         else:
-            info_cercanos = "EL USUARIO NO ENVIÓ COORDENADAS VÁLIDAS EN ESTE MENSAJE."
+            todos_txt = []
+            for _, r in df.iterrows():
+                com = r["comuna"] if pd.notna(r.get("comuna")) else "No especificada"
+                todos_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) | Comuna: {com} | Urgencias: {r['urgencias']} | Horario: {r.get('horario', 'No especificado')} | Tel: {r['telefono']} | Desc: {r.get('descripcion', '')}")
+            contexto_datos = "BASE COMPLETA DE LUGARES POR COMUNA:\n" + "\n".join(todos_txt)
 
         instrucciones = """
         Eres el asistente oficial de MascotApp (una app para encontrar veterinarias, tiendas de mascotas y parques pet-friendly).
         REGLAS ESTRICTAS:
-        1. Si el usuario envió coordenadas (se te entregará la lista ya calculada), recomiéndale los lugares más cercanos de esa lista según lo que pida (urgencias, tiendas, parques o general), indicando nombre, distancia exacta, horario y teléfono. Usa EXCLUSIVAMENTE los lugares entregados en el contexto; nunca inventes locales.
-        2. Si el usuario no envió coordenadas pero pide buscar lugares cercanos o pregunta cómo conseguir sus coordenadas, explícale paso a paso de forma sencilla cómo obtenerlas desde Google Maps en el celular (mantener presionado el dedo sobre su ubicación en el mapa de Google Maps hasta que aparezca un pin rojo, deslizar la tarjeta inferior hacia arriba y copiar los dos números decimales como -33.4895, -70.6775).
-        3. Si el usuario pregunta cualquier otro tema que NO tenga relación con MascotApp, ubicación de mascotas o cómo sacar coordenadas, rechaza responder amablemente diciendo: "Lo siento, solo puedo ayudarte a encontrar lugares cercanos en MascotApp o explicarte cómo obtener tus coordenadas en Google Maps."
+        1. Si el contexto dice que el navegador NO tiene el GPS activado o aún está cargando, responde exactamente con este mensaje (o muy similar): "Parece que no tienes los permisos de ubicación activados. Prueba activando los permisos de ubicación en tu navegador o espera unos segundos para ver si detecta tu ubicación."
+        2. Si el contexto dice que NO se encontraron lugares a menos de 5 km, responde: "Al parecer no hay lugares registrados tan cerca de esa ubicación."
+        3. Si el contexto entrega "LUGARES CERCANOS ENCONTRADOS", recomiéndalos indicando nombre, distancia exacta, horario y teléfono.
+        4. Si el usuario pregunta por una comuna (ej. "Veterinarias en Pedro Aguirre Cerda" o "en PAC" / "P.A.C"), busca en "BASE COMPLETA DE LUGARES POR COMUNA" todos los que coincidan con esa comuna (entiende que PAC o P.A.C significa Pedro Aguirre Cerda) y lístalos con su nombre, horario, teléfono y descripción. Si no hay ninguno en esa comuna, dilo amablemente.
+        5. Si el usuario pregunta cómo sacar coordenadas manualmente, explícale cómo mantener presionado el dedo en Google Maps hasta que salga un pin rojo, deslizar la tarjeta inferior y copiar los dos números decimales (ej: -33.4895, -70.6775).
+        6. Si pregunta cualquier otro tema ajeno a MascotApp, veterinarias, mascotas, comunas o coordenadas, rechaza responder amablemente diciendo: "Lo siento, solo puedo ayudarte a encontrar lugares en MascotApp."
+        Nunca inventes locales que no estén en el contexto.
         """
 
         historial_gemini = []
@@ -393,7 +422,7 @@ with tab_ia:
             rol = "model" if m["role"] == "assistant" else "user"
             historial_gemini.append({"role": rol, "parts": [{"text": m["content"]}]})
 
-        historial_gemini.append({"role": "user", "parts": [{"text": f"{info_cercanos}\n\nMensaje del usuario: {prompt_usuario}"}]})
+        historial_gemini.append({"role": "user", "parts": [{"text": f"{contexto_datos}\n\nMensaje del usuario: {prompt_usuario}"}]})
 
         client = genai.Client(api_key=st.secrets["gemini_api_key"])
         respuesta = client.models.generate_content(
@@ -406,5 +435,3 @@ with tab_ia:
         with chat_box:
             with st.chat_message("assistant"):
                 st.markdown(respuesta.text)
-
-# Porque ya no estan los emojis???
