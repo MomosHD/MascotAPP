@@ -8,6 +8,8 @@ from streamlit_js_eval import get_geolocation, streamlit_js_eval
 import math
 import hashlib
 import os
+from google import genai
+import re
 
 st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
 components.html(
@@ -146,7 +148,7 @@ conn_cuentas = st.connection("cuentas", type=GSheetsConnection)
 df_cuentas = conn_cuentas.read(ttl=60)
 ubicacion = get_geolocation()
 
-tab_mapa, tab_lista, tab_perfil = st.tabs(["🌎Ver Mapa", "📍Lista de Lugares", "👤Cuenta"])
+tab_mapa, tab_lista, tab_ia, tab_perfil = st.tabs(["🌎Ver Mapa", "📍Lista de Lugares", "🧑‍💻Modo IA", "👤Cuenta"])
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas", "Parque para mascotas"]
@@ -333,3 +335,69 @@ with tab_perfil:
                 sal = os.urandom(16)
                 dk = hashlib.pbkdf2_hmac("sha256", nueva_pass.strip().encode(), sal, 100000)
                 st.code(f"{sal.hex()}${dk.hex()}")
+with tab_ia:
+    st.subheader("Asistente MascotAPP", anchor=False)
+    st.caption("Pega tus coordenadas (ej: -33.4895, -70.6775) y dime qué buscas. Si no sabes sacarlas, pregúntame cómo hacerlo.")
+
+    if "mensajes_ia" not in st.session_state:
+        st.session_state["mensajes_ia"] = []
+
+    for msg in st.session_state["mensajes_ia"]:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+
+    prompt_usuario = st.chat_input("Escribe tus coordenadas o pregunta cómo obtenerlas...")
+
+    if prompt_usuario:
+        st.session_state["mensajes_ia"].append({"role": "user", "content": prompt_usuario})
+        with st.chat_message("user"):
+            st.markdown(prompt_usuario)
+
+        coords = re.findall(r"-?\d+\.\d+", prompt_usuario)
+        info_cercanos = ""
+
+        if len(coords) >= 2:
+            u_lat, u_lon = float(coords[0]), float(coords[1])
+            df_ia = df.copy()
+            def dist_ia(r):
+                R = 6371.0
+                dlat = math.radians(float(r["lat"]) - u_lat)
+                dlon = math.radians(float(r["lon"]) - u_lon)
+                a = math.sin(dlat/2)**2 + math.cos(math.radians(u_lat)) * math.cos(math.radians(float(r["lat"]))) * math.sin(dlon/2)**2
+                return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+            df_ia["dist_km"] = df_ia.apply(dist_ia, axis=1)
+            df_ia = df_ia.sort_values("dist_km").head(5)
+
+            lista_txt = []
+            for _, r in df_ia.iterrows():
+                d_txt = f"{int(r['dist_km']*1000)} metros" if r["dist_km"] < 1 else f"{r['dist_km']:.1f} km"
+                lista_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) a {d_txt}. Urgencias: {r['urgencias']}. Horario: {r.get('horario', 'No especificado')}. Tel: {r['telefono']}. Desc: {r.get('descripcion', '')}")
+            info_cercanos = "LUGARES DE MASCOTAPP ORDENADOS POR CERCANÍA A LAS COORDENADAS DEL USUARIO:\n" + "\n".join(lista_txt)
+        else:
+            info_cercanos = "EL USUARIO NO ENVIÓ COORDENADAS VÁLIDAS EN ESTE MENSAJE."
+
+        instrucciones = """
+        Eres el asistente oficial de MascotApp (una app para encontrar veterinarias, tiendas de mascotas y parques pet-friendly).
+        REGLAS ESTRICTAS:
+        1. Si el usuario envió coordenadas (se te entregará la lista ya calculada), recomiéndale los lugares más cercanos de esa lista según lo que pida (urgencias, tiendas, parques o general), indicando nombre, distancia exacta, horario y teléfono. Usa EXCLUSIVAMENTE los lugares entregados en el contexto; nunca inventes locales.
+        2. Si el usuario no envió coordenadas pero pide buscar lugares cercanos o pregunta cómo conseguir sus coordenadas, explícale paso a paso de forma sencilla cómo obtenerlas desde Google Maps en el celular (mantener presionado el dedo sobre su ubicación en el mapa de Google Maps hasta que aparezca un pin rojo, deslizar la tarjeta inferior hacia arriba y copiar los dos números decimales como -33.4895, -70.6775).
+        3. Si el usuario pregunta cualquier otro tema que NO tenga relación con MascotAPP, ubicación de mascotas o cómo sacar coordenadas, rechaza responder amablemente diciendo: "Lo siento, solo puedo ayudarte a encontrar lugares cercanos en MascotAPP o explicarte cómo obtener tus coordenadas en Google Maps."
+        """
+
+                historial_gemini = []
+        for m in st.session_state["mensajes_ia"][:-1]:
+            rol = "model" if m["role"] == "assistant" else "user"
+            historial_gemini.append({"role": rol, "parts": [{"text": m["content"]}]})
+        
+        historial_gemini.append({"role": "user", "parts": [{"text": f"{info_cercanos}\n\nMensaje del usuario: {prompt_usuario}"}]})
+
+        client = genai.Client(api_key=st.secrets["gemini_api_key"])
+        respuesta = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            config={"system_instruction": instrucciones},
+            contents=historial_gemini
+        )
+
+        st.session_state["mensajes_ia"].append({"role": "assistant", "content": respuesta.text})
+        with st.chat_message("assistant"):
+            st.markdown(respuesta.text)
