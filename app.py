@@ -12,6 +12,7 @@ from google import genai
 import re
 import json
 import requests
+import base64
 
 st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
 @st.cache_data(ttl=60)
@@ -212,12 +213,19 @@ with tab_mapa:
         horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
         desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
         creador = row["creador"] if pd.notna(row.get("creador")) else "Anónimo"
-        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i><br><small>Editado por: {creador}</small>"
-        folium.Marker(
-            [float(row["lat"]), float(row["lon"])],
-            popup=folium.Popup(info, max_width=250),
-            icon=folium.Icon(color=color, icon=icono)
-        ).add_to(mapa)
+        nombre_img = str(row["imagen"]).strip() if pd.notna(row.get("imagen")) else ""
+        ruta_img = os.path.join("fotos", nombre_img)
+
+        if nombre_img and nombre_img.lower() != "none.png" and os.path.exists(ruta_img):
+            with open(ruta_img, "rb") as f:
+                img_b64 = base64.b64encode(f.read()).decode()
+            ext = nombre_img.split(".")[-1].lower()
+            tipo_mime = "png" if ext == "png" else "jpeg"
+            bloque_foto = f"<br><img src='data:image/{tipo_mime};base64,{img_b64}' style='width:100%; max-height:140px; object-fit:cover; border-radius:6px; margin-top:6px; margin-bottom:4px;'><br>"
+        else:
+            bloque_foto = "<br><span style='color:gray; font-size:12px;'>(Sin foto)</span><br>"
+
+        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i>{bloque_foto}<small>Editado por: {creador}</small>"
 
     mapa_data = st_folium(mapa, width=700, height=500)
 
