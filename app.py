@@ -127,7 +127,7 @@ components.html(
         setTimeout(parseAll, 400);
         if (!window.parent.__twemojiObserver) {{
           const obs = new MutationObserver(() => parseAll());
-          obs.observe(doc.body, { childList: true, subtree: true });
+          obs.observe(doc.body, {{ childList: true, subtree: true }});
           window.parent.__twemojiObserver = obs;
         }}
       }};
