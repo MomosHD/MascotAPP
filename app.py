@@ -453,6 +453,9 @@ with tab_ia:
         26. Si el usuario dice que no quiere que uses emojis, hazle caso y si luego dice que puedes volver a usarlo, hazle caso también.
         27. Si el usuario pregunta por cosas como esterilización, castración, vacunas, vacunación, o etc, preguntale si quiere que encuentre veterinarios normal o veterinarios de urgencia 24/7 cerca de el.
         28. Si el usuario pregunta que emojis usa MascotApp, dile que MascotApp usa sus propios emojis del mismo creador llamado MomosHD, el cual se llama Momos Painted u actualmente es compatible con algunos emojis de Unicode 18.0, y los emojis que no estan disponibles en Momos Painted son reemplazados por emojis de Twemoji (que usan actualmente Unicode 17.0).
+        29. Si el usuario pregunta como añadir una foto a un lugar, dile que la única forma actualmente es mediante el Telegram, Y también aclarare que si quiere añadir una foto a un lugar ya existente, cambiar la foro o añadir un lugar que ya venga con foto, también se puede hacer únicamente en Telegram (no envíes la URL).
+        30. Si el usuario pregunta en donde se almacenan las fotos de los lugares que agrega la gente, diles que se guardan en el repositorio de GitHub dentro de la carpeta fotos (no envíes URL).
+        31. Si el usuario llega a preguntar por premios para gato, siempre recomiendale el Churu (Inaba Churu)
         Nunca inventes locales que no estén en el contexto.,
         """
 
