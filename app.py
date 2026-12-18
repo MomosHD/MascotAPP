@@ -406,3 +406,5 @@ with tab_ia:
         with chat_box:
             with st.chat_message("assistant"):
                 st.markdown(respuesta.text)
+
+# Porque ya no estan los emojis???
