@@ -10,127 +10,132 @@ import hashlib
 import os
 from google import genai
 import re
+import json
+import requests
 
 st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
+@st.cache_data(ttl=60)
+def _cargar_lista_momos():
+  h_api = ".".join(["api", "github", "com"])
+  url = f"https://{h_api}/repos/MomosHD/Momos-Painted/contents/master?ref=main"
+  try:
+    r = requests.get(url, timeout=5)
+    if r.status_code == 200:
+      return [
+          f["name"].replace(".png", "").lower()
+          for f in r.json()
+          if f["name"].endswith(".png")
+      ]
+  except Exception:
+    pass
+  return []
+
+_lista_momos_json = json.dumps(_cargar_lista_momos())
+
 components.html(
-    r"""
+    f"""
     <script>
     const doc = window.parent.document;
     const host = "https://cdn." + "jsdelivr.net";
     const scriptUrl = host + "/npm/@twemoji/api@latest/dist/twemoji.min.js";
     const twemojiBase = host + "/gh/jdecked/twemoji@latest/assets/";
     const hRaw = ["raw", "githubusercontent", "com"].join(".");
-    const hApi = ["api", "github", "com"].join(".");
     const momosBase = "https://" + hRaw + "/MomosHD/Momos-Painted/main/master/";
-    const apiMomos = "https://" + hApi + "/repos/MomosHD/Momos-Painted/contents/master?ref=main";
+    const momosSet = new Set({_lista_momos_json});
+    window.parent.__momosSet = momosSet;
 
-    if (!doc.getElementById("twemoji-css")) {
+    if (!doc.getElementById("twemoji-css")) {{
       const style = doc.createElement("style");
       style.id = "twemoji-css";
       style.textContent = `
-        img.emoji {
+        img.emoji {{
           height: 1.15em;
           width: 1.15em;
           margin: 0 .05em 0 .1em;
           vertical-align: -0.2em;
           display: inline;
-        }
+        }}
       `;
       doc.head.appendChild(style);
-    }
+    }}
 
-    const reemplazarNuevos = () => {
-      const momosSet = window.parent.__momosSet;
-      if (!momosSet) return;
+    const reemplazarNuevos = () => {{
+      if (!momosSet.size) return;
       const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, null);
       const nodos = [];
       let n;
-      while ((n = walker.nextNode())) {
-        if (n.parentElement && !["SCRIPT", "STYLE", "TEXTAREA", "INPUT"].includes(n.parentElement.tagName)) {
-          if (/[\u{1F000}-\u{1FAFF}]/u.test(n.nodeValue)) nodos.push(n);
-        }
-      }
-      nodos.forEach(nodo => {
+      while ((n = walker.nextNode())) {{
+        if (n.parentElement && !["SCRIPT", "STYLE", "TEXTAREA", "INPUT"].includes(n.parentElement.tagName)) {{
+          if (/[\\u{{1F000}}-\\u{{1FAFF}}]/u.test(n.nodeValue)) nodos.push(n);
+        }}
+      }}
+      nodos.forEach(nodo => {{
         const texto = nodo.nodeValue;
         let cambiado = false;
         let html = "";
-        for (const ch of texto) {
+        for (const ch of texto) {{
           const hex = ch.codePointAt(0).toString(16).toLowerCase();
-          if (momosSet.has(hex)) {
-            html += `<img class="emoji" draggable="false" alt="${ch}" src="${momosBase}${hex}.png">`;
+          if (momosSet.has(hex)) {{
+            html += `<img class="emoji" draggable="false" alt="${{ch}}" src="${{momosBase}}${{hex}}.png">`;
             cambiado = true;
-          } else {
+          }} else {{
             html += ch.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          }
-        }
-        if (cambiado) {
+          }}
+        }}
+        if (cambiado) {{
           const span = doc.createElement("span");
           span.innerHTML = html;
           nodo.replaceWith(...span.childNodes);
-        }
-      });
-    };
+        }}
+      }});
+    }};
 
     let scheduled = false;
-    const parseAll = () => {
+    const parseAll = () => {{
       const tw = window.parent.twemoji;
       if (!tw || scheduled) return;
       scheduled = true;
-      requestAnimationFrame(() => {
+      requestAnimationFrame(() => {{
         scheduled = false;
-        const momosSet = window.parent.__momosSet;
-        tw.parse(doc.body, {
-          callback: function(icon, options) {
+        const activos = window.parent.__momosSet || momosSet;
+        tw.parse(doc.body, {{
+          callback: function(icon, options) {{
             const clean = icon.toLowerCase().replace(/-fe0f/g, "");
-            if (momosSet && (momosSet.has(icon.toLowerCase()) || momosSet.has(clean))) {
-              const archivo = momosSet.has(clean) ? clean : icon.toLowerCase();
+            if (activos && (activos.has(icon.toLowerCase()) || activos.has(clean))) {{
+              const archivo = activos.has(clean) ? clean : icon.toLowerCase();
               return momosBase + archivo + ".png";
-            }
+            }}
             return twemojiBase + "svg/" + icon + ".svg";
-          }
-        });
+          }}
+        }});
         reemplazarNuevos();
-      });
-    };
-
-    if (!window.parent.__momosSet) {
-     fetch(apiMomos + "&t=" + Date.now(), { cache: "no-store" })
-        .then(r => r.json())
-        .then(files => {
-          if (Array.isArray(files)) {
-            window.parent.__momosSet = new Set(
-              files.filter(f => f.name.endsWith(".png")).map(f => f.name.replace(".png", "").toLowerCase())
-            );
-            parseAll();
-          }
-        })
-        .catch(() => {});
-    }
+      }});
+    }};
 
     const existing = doc.getElementById("twemoji-script");
-    if (existing && existing.src !== scriptUrl) {
+    if (existing && existing.src !== scriptUrl) {{
       existing.remove();
-    }
+    }}
 
-    if (!doc.getElementById("twemoji-script")) {
+    if (!doc.getElementById("twemoji-script")) {{
       const s = doc.createElement("script");
       s.id = "twemoji-script";
       s.src = scriptUrl;
       s.crossOrigin = "anonymous";
-      s.onload = () => {
+      s.onload = () => {{
         parseAll();
         setTimeout(parseAll, 400);
-        if (!window.parent.__twemojiObserver) {
+        if (!window.parent.__twemojiObserver) {{
           const obs = new MutationObserver(() => parseAll());
           obs.observe(doc.body, { childList: true, subtree: true });
           window.parent.__twemojiObserver = obs;
-        }
-      };
+        }}
+      }};
       doc.head.appendChild(s);
-    } else {
+    }} else {{
       parseAll();
       setTimeout(parseAll, 400);
-    }
+    }}
     </script>
     """,
     height=0,
