@@ -226,7 +226,11 @@ with tab_mapa:
             bloque_foto = "<br><span style='color:gray; font-size:12px;'>(Sin foto)</span><br>"
 
         info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i>{bloque_foto}<small>Editado por: {creador}</small>"
-
+        folium.Marker(
+            [float(row["lat"]), float(row["lon"])],
+            popup=folium.Popup(info, max_width=250),
+            icon=folium.Icon(color=color, icon=icono)
+        ).add_to(mapa)
     mapa_data = st_folium(mapa, width=700, height=500)
 
     if mapa_data and mapa_data.get("last_object_clicked") and mapa_data.get("last_object_clicked_popup"):
