@@ -294,22 +294,11 @@ with tab_lista:
 
 with tab_perfil:
     st.subheader("Mi cuenta", anchor=False)
-    
-    if "usuario_activo" not in st.session_state:
-        st.session_state["usuario_activo"] = None
-
-    if st.session_state["usuario_activo"] is None and "token" in st.query_params:
-        token_url = st.query_params["token"]
-        for _, fila in df_cuentas.iterrows():
-            token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
-            if token_real == token_url:
-                st.session_state["usuario_activo"] = fila.to_dict()
-                break
 
     if st.session_state["usuario_activo"] is None:
         user_input = st.text_input("Nombre de usuario", key="login_user")
         pass_input = st.text_input("Contraseña", type="password", key="login_pass")
-        
+
         if st.button("Iniciar sesión"):
             coincidencia = df_cuentas[df_cuentas["usuario"].astype(str).str.strip() == user_input.strip()]
             acceso_ok = False
@@ -320,28 +309,29 @@ with tab_perfil:
                     sal_hex, hash_real = guardado.split("$", 1)
                     hash_intento = hashlib.pbkdf2_hmac("sha256", pass_input.strip().encode(), bytes.fromhex(sal_hex), 100000).hex()
                     acceso_ok = (hash_intento == hash_real)
-            
+
             if acceso_ok:
                 st.session_state["usuario_activo"] = fila.to_dict()
-                token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
-                st.query_params["token"] = token_real
                 st.rerun()
             else:
                 st.error("Usuario o contraseña incorrectos.")
-        
+
         st.write("---")
         st.write("¿Aún no tienes cuenta?")
         st.link_button("Registrarse (Completar formulario)", st.secrets["form_registro"])
     else:
         datos = st.session_state["usuario_activo"]
+        token_actual = hashlib.sha256(f"{str(datos['usuario']).strip()}:{str(datos['clave']).strip()}".encode()).hexdigest()[:16]
+        streamlit_js_eval(js_expressions=f"localStorage.setItem('mascotapp_sesion', '{token_actual}')", key="guardar_ls")
+
         with st.container(border=True):
             st.markdown(f"**Nombre de usuario:** {datos['usuario']}")
             st.markdown(f"**Correo electrónico:** {datos.get('correo', 'Sin correo electrónico')}")
             st.markdown(f"**Fecha de creación:** {datos['creado']}")
-        
+
         if st.button("Cerrar sesión"):
             st.session_state["usuario_activo"] = None
-            st.query_params.clear()
+            st.session_state["cerrando_sesion"] = True
             st.rerun()
 
         if str(datos["usuario"]).strip() == "MomosHD":
