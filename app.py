@@ -155,6 +155,22 @@ df_cuentas = conn_cuentas.read(ttl=60)
 ubicacion = get_geolocation()
 
 tab_mapa, tab_lista, tab_ia, tab_perfil = st.tabs(["🌎Ver Mapa", "📍Lista de Lugares", "🧑‍💻Modo IA", "👤Cuenta"])
+if "usuario_activo" not in st.session_state:
+    st.session_state["usuario_activo"] = None
+if "cerrando_sesion" not in st.session_state:
+    st.session_state["cerrando_sesion"] = False
+
+if st.session_state["cerrando_sesion"]:
+    streamlit_js_eval(js_expressions="localStorage.removeItem('mascotapp_sesion')", key="borrar_ls")
+    st.session_state["cerrando_sesion"] = False
+elif st.session_state["usuario_activo"] is None:
+    token_ls = streamlit_js_eval(js_expressions="localStorage.getItem('mascotapp_sesion')", key="leer_ls")
+    if token_ls:
+        for _, fila in df_cuentas.iterrows():
+            token_real = hashlib.sha256(f"{str(fila['usuario']).strip()}:{str(fila['clave']).strip()}".encode()).hexdigest()[:16]
+            if token_real == token_ls:
+                st.session_state["usuario_activo"] = fila.to_dict()
+                break
 
 with tab_mapa:
     categorias = ["Todas", "Veterinaria", "Veterinaria Urgencias 24/7", "Tienda de mascotas", "Parque para mascotas"]
