@@ -344,6 +344,7 @@ with tab_perfil:
             st.markdown(f"**Nombre de usuario:** {datos['usuario']}")
             st.markdown(f"**Correo electrónico:** {datos.get('correo', 'Sin correo electrónico')}")
             st.markdown(f"**Fecha de creación:** {datos['creado']}")
+            st.markdown(f"**Aportes realizados:** {int(datos['aportes']) if pd.notna(datos.get('aportes')) else 0}")
 
         if st.button("Cerrar sesión"):
             st.session_state["usuario_activo"] = None
