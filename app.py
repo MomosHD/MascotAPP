@@ -340,12 +340,12 @@ with tab_perfil:
 
         st.write("---")
         st.write("¿Aún no tienes cuenta?")
-     with st.expander("Crear cuenta nueva"):
-         if "captcha_texto" not in st.session_state:
-             caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-             st.session_state["captcha_texto"] = "".join(random.choices(caracteres, k=5))
-             img_gen = ImageCaptcha(width=220, height=70)
-             st.session_state["captcha_img"] = img_gen.generate(st.session_state["captcha_texto"]).getvalue()
+        with st.expander("Crear cuenta nueva"):
+             if "captcha_texto" not in st.session_state:
+                 caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+                 st.session_state["captcha_texto"] = "".join(random.choices(caracteres, k=5))
+                 img_gen = ImageCaptcha(width=220, height=70)
+                 st.session_state["captcha_img"] = img_gen.generate(st.session_state["captcha_texto"]).getvalue()
 
          reg_user = st.text_input("Nombre de usuario", key="reg_user")
          reg_correo = st.text_input("Correo electrónico (Es posible que más tarde necesites una verificación al correo)", key="reg_correo")
