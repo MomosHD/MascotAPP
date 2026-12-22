@@ -303,7 +303,7 @@ with tab_lista:
                 st.caption(f"{row.get('categoria', 'Veterinaria')} | Urgencias: {row['urgencias']} | Horario: {horario}")
                 st.write(f"Tel: {row['telefono']} — *{desc}*")
                 if pd.notna(row.get("web")) and str(row.get("web")).strip() != "":
-                st.markdown(f"🌐 **Web:** [{str(row['web']).strip()}]({str(row['web']).strip()})")
+                    st.markdown(f"🌐 **Web:** [{str(row['web']).strip()}]({str(row['web']).strip()})")
                 creador = row["creador"] if pd.notna(row.get("creador")) else "Anónimo"
                 st.caption(f"Editado por: {creador}")
                 base = "https://google.com" + "/maps/dir/?api=1&destination="
