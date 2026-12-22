@@ -12,6 +12,9 @@ from google import genai
 import re
 import json
 import requests
+from captcha.image import ImageCaptcha
+import random
+import string
 import base64
 
 st.set_page_config(page_title="MascotApp", page_icon="🐾", layout="wide")
@@ -337,7 +340,51 @@ with tab_perfil:
 
         st.write("---")
         st.write("¿Aún no tienes cuenta?")
-        st.link_button("Registrarse (Completar formulario)", st.secrets["form_registro"])
+     with st.expander("Crear cuenta nueva"):
+         if "captcha_texto" not in st.session_state:
+             caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+             st.session_state["captcha_texto"] = "".join(random.choices(caracteres, k=5))
+             img_gen = ImageCaptcha(width=220, height=70)
+             st.session_state["captcha_img"] = img_gen.generate(st.session_state["captcha_texto"]).getvalue()
+
+         reg_user = st.text_input("Elige un nombre de usuario", key="reg_user")
+         reg_correo = st.text_input("Correo electrónico (opcional)", key="reg_correo")
+         reg_pass = st.text_input("Crea una contraseña", type="password", key="reg_pass")
+
+         st.image(st.session_state["captcha_img"], caption="Escribe los 5 caracteres de la imagen")
+         col_c1, col_c2 = st.columns([3, 1])
+         with col_c1:
+             resp_captcha = st.text_input("Seguridad", key="reg_cap", label_visibility="collapsed", placeholder="Escribe el código aquí...")
+         with col_c2:
+             if st.button("🔄", help="Cambiar la imagen"):
+                 del st.session_state["captcha_texto"]
+                 st.rerun()
+
+         if st.button("Registrarme"):
+             if not reg_user.strip() or not reg_pass.strip():
+                 st.warning("Debes escribir un usuario y una contraseña.")
+             elif resp_captcha.strip().upper() != st.session_state["captcha_texto"]:
+                 st.error("Código incorrecto. Intenta con la nueva imagen.")
+                 del st.session_state["captcha_texto"]
+                 st.rerun()
+             elif reg_user.strip().lower() in df_cuentas["usuario"].astype(str).str.strip().str.lower().values:
+                 st.error("Ese nombre de usuario ya existe. Elige otro usuario🫤.")
+             else:
+                 sal = os.urandom(16)
+                 dk = hashlib.pbkdf2_hmac("sha256", reg_pass.strip().encode(), sal, 100000)
+                 clave_encriptada = f"{sal.hex()}${dk.hex()}"
+                 fecha_hoy = datetime.now().strftime("%d/%m/%Y")
+                 correo_final = reg_correo.strip() if reg_correo.strip() else "Sin correo electrónico"
+
+                 payload = {
+                     "usuario": reg_user.strip(),
+                     "clave_hash": clave_encriptada,
+                     "creado": fecha_hoy,
+                     "correo": correo_final
+                 }
+                 requests.post(st.secrets["url_registro"], json=payload)
+                 del st.session_state["captcha_texto"]
+                 st.success("Cuenta creada con éxito. Espera unos segundos y ya podrás iniciar sesión arriba.")
     else:
         datos = st.session_state["usuario_activo"]
         token_actual = hashlib.sha256(f"{str(datos['usuario']).strip()}:{str(datos['clave']).strip()}".encode()).hexdigest()[:16]
