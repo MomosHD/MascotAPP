@@ -227,6 +227,7 @@ with tab_mapa:
             color = "blue"
             icono = "plus-sign"
         horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
+        web_link = f"<br>Web: <a href='{str(row['web']).strip()}' target='_blank'>{str(row['web']).strip()}</a>" if pd.notna(row.get("web")) and str(row.get("web")).strip() != "" else ""
         desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
         creador = row["creador"] if pd.notna(row.get("creador")) else "Anónimo"
         nombre_img = str(row["imagen"]).strip() if pd.notna(row.get("imagen")) else ""
@@ -241,7 +242,7 @@ with tab_mapa:
         else:
             bloque_foto = "<br><span style='color:gray; font-size:12px;'>(Sin foto)</span><br>"
 
-        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}<br>Horario: {horario}<br><i>{desc}</i>{bloque_foto}<small>Editado por: {creador}</small>"
+        info = f"<b>{row['nombre']}</b><br>Categoría: {cat}<br>Urgencias: {row['urgencias']}<br>Tel: {row['telefono']}{web_link}<br>Horario: {horario}<br><i>{desc}</i>{bloque_foto}<small>Editado por: {creador}</small>"
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
@@ -301,6 +302,8 @@ with tab_lista:
                 st.markdown(f"**{row['nombre']}** — 📍 *{texto_dist}*")
                 st.caption(f"{row.get('categoria', 'Veterinaria')} | Urgencias: {row['urgencias']} | Horario: {horario}")
                 st.write(f"Tel: {row['telefono']} — *{desc}*")
+                if pd.notna(row.get("web")) and str(row.get("web")).strip() != "":
+                st.markdown(f"🌐 **Web:** [{str(row['web']).strip()}]({str(row['web']).strip()})")
                 creador = row["creador"] if pd.notna(row.get("creador")) else "Anónimo"
                 st.caption(f"Editado por: {creador}")
                 base = "https://google.com" + "/maps/dir/?api=1&destination="
@@ -420,13 +423,15 @@ with tab_ia:
                 for _, r in df_cercanos.iterrows():
                     d_txt = f"{int(r['dist_km']*1000)} metros" if r["dist_km"] < 1 else f"{r['dist_km']:.1f} km"
                     com = r["comuna"] if pd.notna(r.get("comuna")) else "No especificada"
-                    lista_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) en comuna {com} a {d_txt}. Urgencias: {r['urgencias']}. Horario: {r.get('horario', 'No especificado')}. Tel: {r['telefono']}. Desc: {r.get('descripcion', '')}")
+                    web_ia = str(r["web"]).strip() if pd.notna(r.get("web")) and str(r.get("web")).strip() != "" else "No tiene"
+                    lista_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) en comuna {com} a {d_txt}. Urgencias: {r['urgencias']}. Horario: {r.get('horario', 'No especificado')}. Tel: {r['telefono']}. Web: {web_ia}. Desc: {r.get('descripcion', '')}")
                 contexto_datos = "LUGARES CERCANOS ENCONTRADOS (A MENOS DE 5 KM):\n" + "\n".join(lista_txt)
         else:
             todos_txt = []
             for _, r in df.iterrows():
                 com = r["comuna"] if pd.notna(r.get("comuna")) else "No especificada"
-                todos_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) | Comuna: {com} | Urgencias: {r['urgencias']} | Horario: {r.get('horario', 'No especificado')} | Tel: {r['telefono']} | Desc: {r.get('descripcion', '')}")
+                web_ia = str(r["web"]).strip() if pd.notna(r.get("web")) and str(r.get("web")).strip() != "" else "No tiene"
+                todos_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) | Comuna: {com} | Urgencias: {r['urgencias']} | Horario: {r.get('horario', 'No especificado')} | Tel: {r['telefono']} | Web: {web_ia} | Desc: {r.get('descripcion', '')}")
             contexto_datos = "BASE COMPLETA DE LUGARES POR COMUNA:\n" + "\n".join(todos_txt)
 
         instrucciones = """
