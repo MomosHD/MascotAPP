@@ -347,9 +347,9 @@ with tab_perfil:
              img_gen = ImageCaptcha(width=220, height=70)
              st.session_state["captcha_img"] = img_gen.generate(st.session_state["captcha_texto"]).getvalue()
 
-         reg_user = st.text_input("Elige un nombre de usuario", key="reg_user")
-         reg_correo = st.text_input("Correo electrónico (opcional)", key="reg_correo")
-         reg_pass = st.text_input("Crea una contraseña", type="password", key="reg_pass")
+         reg_user = st.text_input("Nombre de usuario", key="reg_user")
+         reg_correo = st.text_input("Correo electrónico", key="reg_correo")
+         reg_pass = st.text_input("Crear contraseña (No uses una contraseña que hayas usado en otros sitios)", type="password", key="reg_pass")
 
          st.image(st.session_state["captcha_img"], caption="Escribe los 5 caracteres de la imagen")
          col_c1, col_c2 = st.columns([3, 1])
