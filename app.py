@@ -348,23 +348,25 @@ with tab_perfil:
              st.session_state["captcha_img"] = img_gen.generate(st.session_state["captcha_texto"]).getvalue()
 
          reg_user = st.text_input("Nombre de usuario", key="reg_user")
-         reg_correo = st.text_input("Correo electrónico", key="reg_correo")
+         reg_correo = st.text_input("Correo electrónico (Es posible que más tarde necesites una verificación al correo)", key="reg_correo")
          reg_pass = st.text_input("Crear contraseña (No uses una contraseña que hayas usado en otros sitios)", type="password", key="reg_pass")
 
          st.image(st.session_state["captcha_img"], caption="Escribe los 5 caracteres de la imagen")
          col_c1, col_c2 = st.columns([3, 1])
          with col_c1:
-             resp_captcha = st.text_input("Seguridad", key="reg_cap", label_visibility="collapsed", placeholder="Escribe el código aquí...")
+             resp_captcha = st.text_input("Seguridad (Captcha)", key="reg_cap", label_visibility="collapsed", placeholder="Escribe el código aquí...")
          with col_c2:
              if st.button("🔄", help="Cambiar la imagen"):
                  del st.session_state["captcha_texto"]
                  st.rerun()
 
          if st.button("Registrarme"):
-             if not reg_user.strip() or not reg_pass.strip():
-                 st.warning("Debes escribir un usuario y una contraseña.")
+             if not reg_user.strip() or not reg_correo.strip() or not reg_pass.strip():
+                 st.warning("Debes completar todos los campos (usuario, correo y contraseña).")
+             elif "@" not in reg_correo or "." not in reg_correo.split("@")[-1]:
+                 st.warning("Error: Coloca un correo electrónico válido.")
              elif resp_captcha.strip().upper() != st.session_state["captcha_texto"]:
-                 st.error("Código incorrecto. Intenta con la nueva imagen.")
+                 st.error("El código del captcha esta incorrecto. Intenta con una nueva imagen.")
                  del st.session_state["captcha_texto"]
                  st.rerun()
              elif reg_user.strip().lower() in df_cuentas["usuario"].astype(str).str.strip().str.lower().values:
