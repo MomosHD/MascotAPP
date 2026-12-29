@@ -13,7 +13,8 @@ from google import genai
 import re
 import json
 import requests
-from streamlit_recaptcha_component import recaptcha_v2
+from captcha.image import ImageCaptcha
+import time
 import random
 import string
 import base64
@@ -341,40 +342,67 @@ with tab_perfil:
 
         st.write("---")
         st.write("¿Aún no tienes cuenta?")
-        with st.expander("Crear cuenta nueva"):
-            reg_user = st.text_input("Elige un nombre de usuario", key="reg_user")
-            reg_correo = st.text_input("Correo electrónico (Es posible que se te envie una verificación por correo electrónico)", key="reg_correo")
-            reg_pass = st.text_input("Crear contraseña (No uses una contraseña que hayas usado en otros sitios)", type="password", key="reg_pass")
+     with st.expander("Crear cuenta nueva"):
+         if "intentos_captcha" not in st.session_state:
+             st.session_state["intentos_captcha"] = 0
 
-            captcha_ok = st_recaptcha(
-                site_key=st.secrets["recaptcha_site_key"],
-                secret_key=st.secrets["recaptcha_secret_key"]
-            )
+         if st.session_state["intentos_captcha"] >= 3:
+             st.error("Demasiados intentos fallidos. Intentelo más tarde")
+         else:
+             if "captcha_texto" not in st.session_state:
+                 caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+                 st.session_state["captcha_texto"] = "".join(random.choices(caracteres, k=6))
+                 img_gen = ImageCaptcha(width=240, height=75)
+                 st.session_state["captcha_img"] = img_gen.generate(st.session_state["captcha_texto"]).getvalue()
+                 st.session_state["captcha_tiempo"] = time.time()
 
-            if st.button("Registrarme"):
-                if not reg_user.strip() or not reg_correo.strip() or not reg_pass.strip():
-                    st.warning("Debes completar todos los campos (usuario, correo y contraseña).")
-                elif "@" not in reg_correo or "." not in reg_correo.split("@")[-1]:
-                    st.warning("Coloca un correo electrónico válido.")
-                elif not captcha_ok:
-                    st.error("Por favor marca la casilla 'No soy un robot' antes de registrarte.")
-                elif reg_user.strip().lower() in df_cuentas["usuario"].astype(str).str.strip().str.lower().values:
-                    st.error("Ese nombre de usuario ya existe. Elige otro.")
-                else:
-                    sal = os.urandom(16)
-                    dk = hashlib.pbkdf2_hmac("sha256", reg_pass.strip().encode(), sal, 100000)
-                    clave_encriptada = f"{sal.hex()}${dk.hex()}"
-                    fecha_hoy = datetime.now().strftime("%d/%m/%Y")
-                    correo_final = reg_correo.strip()
+             reg_user = st.text_input("Elige un nombre de usuario", key="reg_user")
+             reg_correo = st.text_input("Correo electrónico (Es posible que se te envie una verificación por correo electrónico)", key="reg_correo")
+             reg_pass = st.text_input("Crear contraseña (No uses una contraseña que hayas usado en otros sitios)", type="password", key="reg_pass")
 
-                    payload = {
-                        "usuario": reg_user.strip(),
-                        "clave_hash": clave_encriptada,
-                        "creado": fecha_hoy,
-                        "correo": correo_final
-                    }
-                    requests.post(st.secrets["url_registro"], json=payload)
-                    st.success("Cuenta creada con éxito. Espera unos segundos y ya podrás iniciar la sesión.")
+             st.image(st.session_state["captcha_img"], caption="Escribe los caracteres del captcha")
+             col_c1, col_c2 = st.columns([3, 1])
+             with col_c1:
+                 resp_captcha = st.text_input("Captcha de seguridad", key="reg_cap", label_visibility="collapsed", placeholder="Escribe los 6 caracteres...")
+             with col_c2:
+                 if st.button("🔄", help="Cambiar imagen"):
+                     del st.session_state["captcha_texto"]
+                     st.rerun()
+
+             if st.button("Registrarme"):
+                 tiempo_transcurrido = time.time() - st.session_state.get("captcha_tiempo", 0)
+                 if tiempo_transcurrido < 5:
+                     st.error("Envío demasiado rápido. Por favor completa datos en calma.")
+                 elif not reg_user.strip() or not reg_correo.strip() or not reg_pass.strip():
+                     st.warning("Debes completar todos los campos (usuario, correo y contraseña).")
+                 elif "@" not in reg_correo or "." not in reg_correo.split("@")[-1]:
+                     st.warning("Coloca un correo electrónico válido.")
+                 elif resp_captcha.strip().upper() != st.session_state["captcha_texto"]:
+                     st.session_state["intentos_captcha"] += 1
+                     restantes = 4 - st.session_state["intentos_captcha"]
+                     del st.session_state["captcha_texto"]
+                     if restantes > 0:
+                         st.error(f"Captcha incorrecto. Tienes {restantes} intentos restantes.")
+                     st.rerun()
+                 elif reg_user.strip().lower() in df_cuentas["usuario"].astype(str).str.strip().str.lower().values:
+                     st.error("Ese nombre de usuario ya existe. Elige otro.")
+                 else:
+                     sal = os.urandom(16)
+                     dk = hashlib.pbkdf2_hmac("sha256", reg_pass.strip().encode(), sal, 100000)
+                     clave_encriptada = f"{sal.hex()}${dk.hex()}"
+                     fecha_hoy = datetime.now().strftime("%d/%m/%Y")
+                     correo_final = reg_correo.strip()
+
+                     payload = {
+                         "usuario": reg_user.strip(),
+                         "clave_hash": clave_encriptada,
+                         "creado": fecha_hoy,
+                         "correo": correo_final
+                     }
+                     requests.post(st.secrets["url_registro"], json=payload)
+                     del st.session_state["captcha_texto"]
+                     st.session_state["intentos_captcha"] = 0
+                     st.success("Cuenta creada correctamente. Espera unos segundos y ya podrás iniciar la sesión.")
     else:
         datos = st.session_state["usuario_activo"]
         token_actual = hashlib.sha256(f"{str(datos['usuario']).strip()}:{str(datos['clave']).strip()}".encode()).hexdigest()[:16]
