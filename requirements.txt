@@ -5,4 +5,4 @@ st-gsheets-connection
 streamlit-js-eval
 google-genai
 requests
-captcha
+streamlit-recaptcha
