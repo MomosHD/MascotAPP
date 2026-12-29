@@ -24,6 +24,7 @@ durante la noche, podría no estar disponible
 sugerencias, añadir lugares, o informar un problema, cualquiera
 de estas 3 opciones debe hacerse en nuestro grupo de Telegram:
 t.me/MascotApp o en el formulario externo que se muestra en la web.
+6- EL SISTEMA DE CUENTAS ESTA EN FASE DE PRUEBAS, PUEDE PRESENTAR FALLOS, POR FAVOR CUALQUIER INFORME ENVIAR A TELEGRAM
 
 Créditos: OpenStreetMap, 🇺🇦 Leaflet y Google Gemini.
 Gracias por leer...
