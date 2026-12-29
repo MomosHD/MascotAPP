@@ -342,7 +342,7 @@ with tab_perfil:
 
         st.write("---")
         st.write("¿Aún no tienes cuenta?")
-     with st.expander("Crear cuenta nueva"):
+        with st.expander("Crear cuenta nueva"):
          if "intentos_captcha" not in st.session_state:
              st.session_state["intentos_captcha"] = 0
 
