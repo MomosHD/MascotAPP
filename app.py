@@ -13,7 +13,7 @@ from google import genai
 import re
 import json
 import requests
-from streamlit_recaptcha import st_recaptcha
+from streamlit_recaptcha_component import recaptcha_v2
 import random
 import string
 import base64
