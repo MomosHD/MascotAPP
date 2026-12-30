@@ -257,7 +257,7 @@ with tab_mapa:
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
-            icon=folium.DivIcon(html=pin_html, icon_size=(30, 30), icon_anchor=(15, 30))
+            icon=folium.DivIcon(html=pin_html, icon_size=(30, 30), icon_anchor=(15, 30), class_name="")
         ).add_to(mapa)
     mapa_data = st_folium(mapa, width=700, height=500)
 
