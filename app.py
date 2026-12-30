@@ -221,20 +221,20 @@ with tab_mapa:
         cat = row["categoria"] if pd.notna(row.get("categoria")) else "Veterinaria"
         if "Tienda" in str(cat):
             hex_color = "#F39C12"
-            simbol = "🛒"
+            simbolo = "🛒"
         elif "Parque" in str(cat):
             hex_color = "#27AE60"
-            simbol = "🌳"
+            simbolo = "🌳"
         elif "Urgencias" in str(cat) or "Sí" in str(row["urgencias"]):
             hex_color = "#E74C3C"
-            simbol = "✚"
+            simbolo = "✚"
         else:
             hex_color = "#2980B9"
-            simbol = "✚"
+            simbolo = "✚"
 
         pin_html = f"""
         <div style="background-color:{hex_color}; width:30px; height:30px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); border:2px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center;">
-            <span style="transform:rotate(45deg); font-size:14px; color:white; line-height:1;">{simbol}</span>
+            <span style="transform:rotate(45deg); font-size:14px; color:white; line-height:1;">{simbolo}</span>
         </div>
         """
         horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
