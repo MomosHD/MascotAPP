@@ -1,6 +1,6 @@
 streamlit
-folium==0.19.4
-streamlit-folium==0.24.0
+folium==0.19.7
+streamlit-folium==0.25.0
 st-gsheets-connection
 streamlit-js-eval
 google-genai
