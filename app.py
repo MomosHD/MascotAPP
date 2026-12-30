@@ -224,13 +224,13 @@ with tab_mapa:
             icono = "shopping-cart"
         elif "Parque" in str(cat):
             color = "green"
-            icono = "tree-deciduous"
+            icono = "tree"
         elif "Urgencias" in str(cat) or "Sí" in str(row["urgencias"]):
             color = "red"
-            icono = "plus-sign"
+            icono = "plus"
         else:
             color = "blue"
-            icono = "plus-sign"
+            icono = "plus"
         horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
         web_link = f"<br>Web: <a href='{str(row['web']).strip()}' target='_blank'>{str(row['web']).strip()}</a>" if pd.notna(row.get("web")) and str(row.get("web")).strip() != "" else ""
         desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
@@ -251,7 +251,7 @@ with tab_mapa:
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
-            icon=folium.Icon(color=color, icon=icono)
+            icon=folium.Icon(color=color, icon=icono, prefix="fa")
         ).add_to(mapa)
     mapa_data = st_folium(mapa, width=700, height=500)
 
