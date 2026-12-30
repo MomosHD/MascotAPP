@@ -220,17 +220,23 @@ with tab_mapa:
     for _, row in df_filtrado.iterrows():
         cat = row["categoria"] if pd.notna(row.get("categoria")) else "Veterinaria"
         if "Tienda" in str(cat):
-            color = "orange"
-            icono = "shopping-cart"
+            hex_color = "#F39C12"
+            simbol = "🛒"
         elif "Parque" in str(cat):
-            color = "green"
-            icono = "tree"
+            hex_color = "#27AE60"
+            simbol = "🌳"
         elif "Urgencias" in str(cat) or "Sí" in str(row["urgencias"]):
-            color = "red"
-            icono = "plus"
+            hex_color = "#E74C3C"
+            simbol = "✚"
         else:
-            color = "blue"
-            icono = "plus"
+            hex_color = "#2980B9"
+            simbol = "✚"
+
+        pin_html = f"""
+        <div style="background-color:{hex_color}; width:30px; height:30px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); border:2px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center;">
+            <span style="transform:rotate(45deg); font-size:14px; color:white; line-height:1;">{simbol}</span>
+        </div>
+        """
         horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
         web_link = f"<br>Web: <a href='{str(row['web']).strip()}' target='_blank'>{str(row['web']).strip()}</a>" if pd.notna(row.get("web")) and str(row.get("web")).strip() != "" else ""
         desc = row["descripcion"] if pd.notna(row.get("descripcion")) else "Sin descripción"
@@ -251,7 +257,7 @@ with tab_mapa:
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
             popup=folium.Popup(info, max_width=250),
-            icon=folium.Icon(color=color, icon=icono, prefix="fa")
+            icon=folium.DivIcon(html=pin_html, icon_size=(30, 30), icon_anchor=(15, 30))
         ).add_to(mapa)
     mapa_data = st_folium(mapa, width=700, height=500)
 
