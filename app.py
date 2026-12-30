@@ -220,18 +220,17 @@ with tab_mapa:
     for _, row in df_filtrado.iterrows():
         cat = row["categoria"] if pd.notna(row.get("categoria")) else "Veterinaria"
         if "Tienda" in str(cat):
-     if "Tienda" in str(cat):
-         color = "orange"
-         icono = "shopping-cart"
-     elif "Parque" in str(cat):
-         color = "green"
-         icono = "tree-deciduous"
-     elif "Urgencias" in str(cat) or "Sí" in str(row["urgencias"]):
-         color = "red"
-         icono = "plus-sign"
-     else:
-         color = "blue"
-         icono = "plus-sign"
+           color = "orange"
+           icono = "shopping-cart"
+        elif "Parque" in str(cat):
+           color = "green"
+           icono = "tree-deciduous"
+        elif "Urgencias" in str(cat) or "Sí" in str(row["urgencias"]):
+           color = "red"
+           icono = "plus-sign"
+        else:
+           color = "blue"
+           icono = "plus-sign"
 
         horario = row["horario"] if pd.notna(row.get("horario")) else "No especificado"
         web_link = f"<br>Web: <a href='{str(row['web']).strip()}' target='_blank'>{str(row['web']).strip()}</a>" if pd.notna(row.get("web")) and str(row.get("web")).strip() != "" else ""
