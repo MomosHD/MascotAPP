@@ -1,4 +1,4 @@
-MascotApp es un proyecto de código abierto cuya función es simple,
+KiepMaps es un proyecto cuya función es simple,
 poder encontrar veterinarios y servicios para mascotas cerca de ti
 
 -------DETALLES A TENER EN CUENTA-------
