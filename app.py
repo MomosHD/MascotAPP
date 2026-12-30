@@ -490,14 +490,16 @@ with tab_ia:
                     d_txt = f"{int(r['dist_km']*1000)} metros" if r["dist_km"] < 1 else f"{r['dist_km']:.1f} km"
                     com = r["comuna"] if pd.notna(r.get("comuna")) else "No especificada"
                     web_ia = str(r["web"]).strip() if pd.notna(r.get("web")) and str(r.get("web")).strip() != "" else "No tiene"
-                    lista_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) en comuna {com} a {d_txt}. Urgencias: {r['urgencias']}. Horario: {r.get('horario', 'No especificado')}. Tel: {r['telefono']}. Web: {web_ia}. Desc: {r.get('descripcion', '')}")
+                    pagos = f"Efectivo: {r.get('efectivo', 'No info')}, NFC: {r.get('nfc', 'No info')}, Débito: {r.get('debito', 'No info')}, Crédito: {r.get('credito', 'No info')}"
+                    lista_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) en comuna {com} a {d_txt}. Urgencias: {r['urgencias']}. Horario: {r.get('horario', 'No especificado')}. Tel: {r['telefono']}. Web: {web_ia}. Métodos de pago: [{pagos}]. Desc: {r.get('descripcion', '')}")
                 contexto_datos = "LUGARES CERCANOS ENCONTRADOS (A MENOS DE 5 KM):\n" + "\n".join(lista_txt)
         else:
             todos_txt = []
             for _, r in df.iterrows():
                 com = r["comuna"] if pd.notna(r.get("comuna")) else "No especificada"
                 web_ia = str(r["web"]).strip() if pd.notna(r.get("web")) and str(r.get("web")).strip() != "" else "No tiene"
-                todos_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) | Comuna: {com} | Urgencias: {r['urgencias']} | Horario: {r.get('horario', 'No especificado')} | Tel: {r['telefono']} | Web: {web_ia} | Desc: {r.get('descripcion', '')}")
+                pagos = f"Efectivo: {r.get('efectivo', 'No info')}, NFC: {r.get('nfc', 'No info')}, Débito: {r.get('debito', 'No info')}, Crédito: {r.get('credito', 'No info')}"
+                todos_txt.append(f"- {r['nombre']} ({r.get('categoria', 'Veterinaria')}) | Comuna: {com} | Urgencias: {r['urgencias']} | Horario: {r.get('horario', 'No especificado')} | Tel: {r['telefono']} | Web: {web_ia} | Métodos de pago: [{pagos}] | Desc: {r.get('descripcion', '')}")
             contexto_datos = "BASE COMPLETA DE LUGARES POR COMUNA:\n" + "\n".join(todos_txt)
 
         instrucciones = """
