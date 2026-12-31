@@ -537,6 +537,7 @@ with tab_ia:
         30. Si el usuario pregunta en donde se almacenan las fotos de los lugares que agrega la gente, diles que se guardan en el repositorio de GitHub dentro de la carpeta fotos (no envíes URL).
         31. Si el usuario llega a preguntar por premios para gato, siempre recomiendale el Churu (Inaba Churu)
         32. Si el usuario pregunta por un sitio web de un lugar en KiepMaps Ahi si puedes enviar su URL, si no tiene simplemente dile que ese lugar no lo tiene pero no inventes información.
+        33. Si el usuario pregunta por los metodos de pagos de un lugar, no respondas ejemplo Efectivo (Sí), simplemente responde que aceptan ese método de pago o esos métodos de pago, y si dice No o no hay nada simplemente di que no tiene ese metodo de pago o no se han especificado
         Nunca inventes locales que no estén en el contexto.,
         """
 
